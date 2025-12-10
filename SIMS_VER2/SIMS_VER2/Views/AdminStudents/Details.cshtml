@@ -1,45 +1,49 @@
 @model SIMS_VER2.Models.Student
 @{
-    ViewData["Title"] = "Chi tiết Sinh viên";
+    ViewData["Title"] = "Student Details";
 }
 
-<h2>Chi tiết Sinh viên</h2>
+<h2>Student Details</h2>
 <hr />
 
 <dl class="row">
-    <dt class="col-sm-2">Mã sinh viên</dt>
+    <dt class="col-sm-2">Student Code</dt>
     <dd class="col-sm-10">@Model.StudentCode</dd>
     
-    <dt class="col-sm-2">Họ tên</dt>
+    <dt class="col-sm-2">Full Name</dt>
     <dd class="col-sm-10">@Model.FullName</dd>
     
-    <dt class="col-sm-2">Ngày sinh</dt>
+    <dt class="col-sm-2">Date of Birth</dt>
     <dd class="col-sm-10">@(Model.DateOfBirth?.ToString("dd/MM/yyyy") ?? "N/A")</dd>
     
-    <dt class="col-sm-2">Giới tính</dt>
+    <dt class="col-sm-2">Gender</dt>
     <dd class="col-sm-10">@(Model.Gender ?? "N/A")</dd>
     
     <dt class="col-sm-2">Email</dt>
     <dd class="col-sm-10">@(Model.Email ?? "N/A")</dd>
     
-    <dt class="col-sm-2">Điện thoại</dt>
+    <dt class="col-sm-2">Phone</dt>
     <dd class="col-sm-10">@(Model.Phone ?? "N/A")</dd>
     
-    <dt class="col-sm-2">Địa chỉ</dt>
+    <dt class="col-sm-2">Address</dt>
     <dd class="col-sm-10">@(Model.Address ?? "N/A")</dd>
     
-    <dt class="col-sm-2">Chương trình</dt>
+    <dt class="col-sm-2">Program</dt>
     <dd class="col-sm-10">@(Model.Program ?? "N/A")</dd>
     
-    <dt class="col-sm-2">Khóa</dt>
+    <dt class="col-sm-2">Intake</dt>
     <dd class="col-sm-10">@(Model.Intake ?? "N/A")</dd>
     
-    <dt class="col-sm-2">Trạng thái</dt>
+    <dt class="col-sm-2">Status</dt>
     <dd class="col-sm-10">@Model.Status</dd>
 </dl>
 
 <div>
-    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">Sửa</a>
-    <a asp-action="Index" class="btn btn-secondary">Quay lại</a>
+    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">Edit Student Info</a>
+    @if (Model.UserId != null)
+    {
+        <a asp-action="EditAccount" asp-route-id="@Model.Id" class="btn btn-info">Edit Account</a>
+    }
+    <a asp-action="Index" class="btn btn-secondary">Back to List</a>
 </div>
 

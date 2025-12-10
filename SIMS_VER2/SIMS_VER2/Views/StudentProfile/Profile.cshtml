@@ -3,34 +3,70 @@
     ViewData["Title"] = "My Profile";
 }
 
-<h2>My Profile</h2>
-<hr />
+<div class="page-header mb-4">
+    <h2 class="page-title">
+        <i class="bi bi-person-circle text-primary"></i> My Profile
+    </h2>
+    <p class="text-muted">View and update your personal information</p>
+</div>
+
+@if (TempData["Success"] != null && !string.IsNullOrWhiteSpace(TempData["Success"].ToString()))
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="bi bi-check-circle-fill"></i>
+        <strong>Success!</strong> @TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+@if (TempData["Error"] != null && !string.IsNullOrWhiteSpace(TempData["Error"].ToString()))
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="bi bi-exclamation-triangle-fill"></i>
+        <strong>Error!</strong> @TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
 
 <div class="row">
-    <div class="col-md-6">
+    <div class="col-md-10 col-lg-8">
         <form asp-action="Profile" method="post">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            @Html.AntiForgeryToken()
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+            }
             <input type="hidden" asp-for="Id" />
             
-            <div class="card mb-4">
-                <div class="card-header">Read-only Information</div>
+            <div class="card mb-4 shadow-sm">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="bi bi-info-circle"></i> Read-only Information
+                    </h5>
+                </div>
                 <div class="card-body">
                     <dl class="row mb-0">
-                        <dt class="col-sm-4">Student Code:</dt>
-                        <dd class="col-sm-8"><strong>@Model.StudentCode</strong></dd>
+                        <dt class="col-sm-4">
+                            <i class="bi bi-person-badge text-primary"></i> Student Code:
+                        </dt>
+                        <dd class="col-sm-8"><strong class="text-primary">@Model.StudentCode</strong></dd>
                         
-                        <dt class="col-sm-4">Full Name:</dt>
-                        <dd class="col-sm-8">@Model.FullName</dd>
-                        
-                        <dt class="col-sm-4">Program:</dt>
+                        <dt class="col-sm-4">
+                            <i class="bi bi-book text-primary"></i> Program:
+                        </dt>
                         <dd class="col-sm-8">@(Model.Program ?? "N/A")</dd>
                         
-                        <dt class="col-sm-4">Intake:</dt>
+                        <dt class="col-sm-4">
+                            <i class="bi bi-calendar text-primary"></i> Intake:
+                        </dt>
                         <dd class="col-sm-8">@(Model.Intake ?? "N/A")</dd>
                         
-                        <dt class="col-sm-4">Status:</dt>
+                        <dt class="col-sm-4">
+                            <i class="bi bi-toggle-on text-primary"></i> Status:
+                        </dt>
                         <dd class="col-sm-8">
-                            <span class="badge bg-@(Model.Status == "ACTIVE" ? "success" : "secondary")">
+                            <span class="badge bg-@(Model.Status == "ACTIVE" ? "success" : "secondary") fs-6">
+                                <i class="bi bi-@(Model.Status == "ACTIVE" ? "check-circle" : "x-circle")"></i> 
                                 @Model.Status
                             </span>
                         </dd>
@@ -38,50 +74,101 @@
                 </div>
             </div>
             
-            <div class="card mb-4">
-                <div class="card-header">Editable Information</div>
+            <div class="card mb-4 shadow-sm">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="bi bi-pencil-square"></i> Editable Information
+                    </h5>
+                </div>
                 <div class="card-body">
+                    <div class="form-group mb-3">
+                        <label asp-for="FullName" class="form-label">
+                            <i class="bi bi-person"></i> Full Name <span class="text-danger">*</span>
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-person-fill"></i></span>
+                            <input asp-for="FullName" class="form-control" placeholder="Enter your full name" />
+                        </div>
+                        <span asp-validation-for="FullName" class="text-danger small d-block mt-1"></span>
+                    </div>
+                    
                     <div class="row">
                         <div class="col-md-6">
                             <div class="form-group mb-3">
-                                <label asp-for="DateOfBirth" class="form-label">Date of Birth</label>
-                                <input asp-for="DateOfBirth" type="date" class="form-control" />
-                                <span asp-validation-for="DateOfBirth" class="text-danger"></span>
+                                <label asp-for="DateOfBirth" class="form-label">
+                                    <i class="bi bi-calendar-event"></i> Date of Birth
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-calendar"></i></span>
+                                    <input asp-for="DateOfBirth" type="date" class="form-control" />
+                                </div>
+                                <span asp-validation-for="DateOfBirth" class="text-danger small d-block mt-1"></span>
                             </div>
                         </div>
                         <div class="col-md-6">
                             <div class="form-group mb-3">
-                                <label asp-for="Gender" class="form-label">Gender</label>
-                                <select asp-for="Gender" class="form-control">
-                                    <option value="">-- Select --</option>
-                                    <option value="Male">Male</option>
-                                    <option value="Female">Female</option>
-                                    <option value="Other">Other</option>
-                                </select>
-                                <span asp-validation-for="Gender" class="text-danger"></span>
+                                <label asp-for="Gender" class="form-label">
+                                    <i class="bi bi-gender-ambiguous"></i> Gender
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-person-heart"></i></span>
+                                    <select asp-for="Gender" class="form-select">
+                                        <option value="">-- Select --</option>
+                                        <option value="Male">Male</option>
+                                        <option value="Female">Female</option>
+                                        <option value="Other">Other</option>
+                                    </select>
+                                </div>
+                                <span asp-validation-for="Gender" class="text-danger small d-block mt-1"></span>
                             </div>
                         </div>
                     </div>
+                    
                     <div class="form-group mb-3">
-                        <label asp-for="Email" class="form-label">Email</label>
-                        <input asp-for="Email" type="email" class="form-control" />
-                        <span asp-validation-for="Email" class="text-danger"></span>
+                        <label asp-for="Email" class="form-label">
+                            <i class="bi bi-envelope"></i> Email
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-envelope-fill"></i></span>
+                            <input asp-for="Email" type="email" class="form-control" placeholder="Enter your email address" />
+                        </div>
+                        <span asp-validation-for="Email" class="text-danger small d-block mt-1"></span>
                     </div>
+                    
                     <div class="form-group mb-3">
-                        <label asp-for="Phone" class="form-label">Phone</label>
-                        <input asp-for="Phone" class="form-control" />
-                        <span asp-validation-for="Phone" class="text-danger"></span>
+                        <label asp-for="Phone" class="form-label">
+                            <i class="bi bi-telephone"></i> Phone
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-telephone-fill"></i></span>
+                            <input asp-for="Phone" class="form-control" placeholder="Enter your phone number" />
+                        </div>
+                        <span asp-validation-for="Phone" class="text-danger small d-block mt-1"></span>
                     </div>
+                    
                     <div class="form-group mb-3">
-                        <label asp-for="Address" class="form-label">Address</label>
-                        <textarea asp-for="Address" class="form-control" rows="3"></textarea>
-                        <span asp-validation-for="Address" class="text-danger"></span>
+                        <label asp-for="Address" class="form-label">
+                            <i class="bi bi-geo-alt"></i> Address
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-house"></i></span>
+                            <textarea asp-for="Address" class="form-control" rows="3" placeholder="Enter your address"></textarea>
+                        </div>
+                        <span asp-validation-for="Address" class="text-danger small d-block mt-1"></span>
                     </div>
                 </div>
             </div>
-            <div class="form-group">
-                <button type="submit" class="btn btn-primary">Save Changes</button>
-                <a asp-controller="StudentDashboard" asp-action="Dashboard" class="btn btn-secondary">Back to Dashboard</a>
+            
+            <div class="form-group mt-4 pt-3 border-top">
+                <button type="submit" class="btn btn-primary btn-lg me-2">
+                    <i class="bi bi-check-circle"></i> Save Changes
+                </button>
+                <a asp-action="ChangePassword" class="btn btn-warning btn-lg me-2">
+                    <i class="bi bi-key"></i> Change Password
+                </a>
+                <a asp-controller="StudentDashboard" asp-action="Dashboard" class="btn btn-outline-secondary btn-lg">
+                    <i class="bi bi-arrow-left"></i> Back to Dashboard
+                </a>
             </div>
         </form>
     </div>

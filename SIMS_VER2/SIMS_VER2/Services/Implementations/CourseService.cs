@@ -23,6 +23,28 @@ namespace SIMS_VER2.Services.Implementations
             return await _context.Courses.FindAsync(id);
         }
 
+        public async Task<Course?> GetByIdWithDetailsAsync(int id)
+        {
+            return await _context.Courses
+                .Include(c => c.ClassCourses)
+                    .ThenInclude(cc => cc.Class)
+                        .ThenInclude(cl => cl.Instructor)
+                .Include(c => c.ClassCourses)
+                    .ThenInclude(cc => cc.Instructor)
+                .FirstOrDefaultAsync(c => c.Id == id);
+        }
+
+        public async Task<IEnumerable<Course>> GetByProgramAsync(string? program)
+        {
+            if (string.IsNullOrEmpty(program))
+            {
+                return await GetAllAsync();
+            }
+            return await _context.Courses
+                .Where(c => c.Program == program)
+                .ToListAsync();
+        }
+
         public async Task<Course> CreateAsync(Course course)
         {
             _context.Courses.Add(course);
@@ -41,6 +63,7 @@ namespace SIMS_VER2.Services.Implementations
         {
             var course = await _context.Courses
                 .Include(c => c.CourseOfferings)
+                .Include(c => c.ClassCourses)
                 .FirstOrDefaultAsync(c => c.Id == id);
 
             if (course == null)
@@ -49,6 +72,10 @@ namespace SIMS_VER2.Services.Implementations
             // Check if course has offerings
             if (course.CourseOfferings.Any())
                 throw new InvalidOperationException("Cannot delete course that has course offerings.");
+
+            // Check if course is assigned to classes
+            if (course.ClassCourses.Any())
+                throw new InvalidOperationException("Cannot delete course that is assigned to classes.");
 
             _context.Courses.Remove(course);
             await _context.SaveChangesAsync();

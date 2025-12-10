@@ -1,0 +1,92 @@
+@model IEnumerable<SIMS_VER2.Models.ClassEnrollment>
+@{
+    ViewData["Title"] = "Manage Students in Class";
+    var classEntity = ViewBag.Class as SIMS_VER2.Models.Class;
+}
+
+<h2>Manage Students - @classEntity?.ClassCode</h2>
+<hr />
+
+<div class="mb-3">
+    <h4>Class Information: @classEntity?.ClassName - @classEntity?.Semester/@classEntity?.Year</h4>
+    <p class="text-muted">Students: @Model.Count() / @classEntity?.MaxStudents</p>
+</div>
+
+<!-- Add Student Section -->
+<div class="card mb-3">
+    <div class="card-header bg-primary text-white">
+        <h5 class="mb-0">Add Student to Class</h5>
+    </div>
+    <div class="card-body">
+        <form asp-action="AddStudent" method="post">
+            <input type="hidden" name="id" value="@classEntity?.Id" />
+            <div class="row">
+                <div class="col-md-6">
+                    <select name="studentId" class="form-control" asp-items="ViewBag.AvailableStudents" required>
+                        <option value="">-- Select Student --</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary">Add Student</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+@if (Model != null && Model.Any())
+{
+    <div class="table-responsive">
+        <table class="table table-striped table-hover">
+            <thead class="table-dark">
+                <tr>
+                    <th>Student Code</th>
+                    <th>Full Name</th>
+                    <th>Program</th>
+                    <th>Intake</th>
+                    <th>Status</th>
+                    <th>Enrollment Date</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var enrollment in Model)
+                {
+                    <tr>
+                        <td><strong>@enrollment.Student.StudentCode</strong></td>
+                        <td>@enrollment.Student.FullName</td>
+                        <td>@(enrollment.Student.Program ?? "N/A")</td>
+                        <td>@(enrollment.Student.Intake ?? "N/A")</td>
+                        <td>
+                            <span class="badge bg-@(enrollment.Status == "ENROLLED" ? "success" : "secondary")">
+                                @enrollment.Status
+                            </span>
+                        </td>
+                        <td>@enrollment.EnrollmentDate.ToString("dd/MM/yyyy")</td>
+                        <td>
+                            <a asp-action="StudentGrades" asp-route-classId="@classEntity?.Id" asp-route-studentId="@enrollment.StudentId" class="btn btn-sm btn-info">View/Enter Grades</a>
+                            <form asp-action="RemoveStudent" method="post" class="d-inline" onsubmit="return confirm('Are you sure you want to remove this student from the class?');">
+                                <input type="hidden" name="id" value="@classEntity?.Id" />
+                                <input type="hidden" name="studentId" value="@enrollment.StudentId" />
+                                <button type="submit" class="btn btn-sm btn-danger">Remove</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+else
+{
+    <div class="alert alert-info">
+        <h5>No students enrolled</h5>
+        <p>No students are currently enrolled in this class.</p>
+    </div>
+}
+
+<div class="mt-3">
+    <a asp-action="ClassDetails" asp-route-id="@classEntity?.Id" class="btn btn-secondary">Back to Class Details</a>
+    <a asp-action="MyClasses" class="btn btn-secondary">Back to My Classes</a>
+</div>
+

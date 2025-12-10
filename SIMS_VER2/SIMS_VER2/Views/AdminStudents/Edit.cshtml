@@ -52,15 +52,110 @@
                 <span asp-validation-for="Address" class="text-danger"></span>
             </div>
             <div class="form-group mb-3">
-                <label asp-for="Program" class="form-label"></label>
-                <input asp-for="Program" class="form-control" />
+                <label asp-for="Program" class="form-label">Program</label>
+                <select id="ProgramSelect" class="form-control mb-2" onchange="updateProgramInput(this.value)">
+                    <option value="">-- Select Program --</option>
+                    @if (ViewBag.Programs != null)
+                    {
+                        @foreach (var program in ViewBag.Programs)
+                        {
+                            @if (Model.Program == program)
+                            {
+                                <option value="@program" selected>@program</option>
+                            }
+                            else
+                            {
+                                <option value="@program">@program</option>
+                            }
+                        }
+                    }
+                    <option value="__CUSTOM__">-- Enter Custom Program --</option>
+                </select>
+                <input asp-for="Program" id="ProgramInput" class="form-control" placeholder="Or enter custom program name" value="@Model.Program" />
                 <span asp-validation-for="Program" class="text-danger"></span>
             </div>
             <div class="form-group mb-3">
-                <label asp-for="Intake" class="form-label"></label>
-                <input asp-for="Intake" class="form-control" />
+                <label asp-for="Intake" class="form-label">Intake</label>
+                <select id="IntakeSelect" class="form-control mb-2" onchange="updateIntakeInput(this.value)">
+                    <option value="">-- Select Intake --</option>
+                    @if (ViewBag.Intakes != null)
+                    {
+                        @foreach (var intake in ViewBag.Intakes)
+                        {
+                            @if (Model.Intake == intake)
+                            {
+                                <option value="@intake" selected>@intake</option>
+                            }
+                            else
+                            {
+                                <option value="@intake">@intake</option>
+                            }
+                        }
+                    }
+                    <option value="__CUSTOM__">-- Enter Custom Intake --</option>
+                </select>
+                <input asp-for="Intake" id="IntakeInput" class="form-control" placeholder="Or enter custom intake (e.g., Fall 2024)" value="@Model.Intake" />
                 <span asp-validation-for="Intake" class="text-danger"></span>
             </div>
+            <script>
+                function updateProgramInput(value) {
+                    var input = document.getElementById('ProgramInput');
+                    if (value === '__CUSTOM__') {
+                        input.value = '';
+                        input.style.display = 'block';
+                        input.focus();
+                    } else if (value) {
+                        input.value = value;
+                        input.style.display = 'block';
+                    }
+                }
+                function updateIntakeInput(value) {
+                    var input = document.getElementById('IntakeInput');
+                    if (value === '__CUSTOM__') {
+                        input.value = '';
+                        input.style.display = 'block';
+                        input.focus();
+                    } else if (value) {
+                        input.value = value;
+                        input.style.display = 'block';
+                    }
+                }
+                // Initialize on page load
+                document.addEventListener('DOMContentLoaded', function() {
+                    var programInput = document.getElementById('ProgramInput');
+                    var intakeInput = document.getElementById('IntakeInput');
+                    var programSelect = document.getElementById('ProgramSelect');
+                    var intakeSelect = document.getElementById('IntakeSelect');
+                    
+                    // Check if current value is in the dropdown
+                    var programInList = false;
+                    var intakeInList = false;
+                    
+                    if (programSelect && programInput && programInput.value) {
+                        for (var i = 0; i < programSelect.options.length; i++) {
+                            if (programSelect.options[i].value === programInput.value) {
+                                programInList = true;
+                                break;
+                            }
+                        }
+                        if (!programInList && programInput.value) {
+                            programInput.style.display = 'block';
+                        }
+                    }
+                    
+                    if (intakeSelect && intakeInput && intakeInput.value) {
+                        for (var i = 0; i < intakeSelect.options.length; i++) {
+                            if (intakeSelect.options[i].value === intakeInput.value) {
+                                intakeInList = true;
+                                break;
+                            }
+                        }
+                        if (!intakeInList && intakeInput.value) {
+                            intakeInput.style.display = 'block';
+                        }
+                    }
+                });
+            </script>
             <div class="form-group mb-3">
                 <label asp-for="Status" class="form-label"></label>
                 <select asp-for="Status" class="form-control">

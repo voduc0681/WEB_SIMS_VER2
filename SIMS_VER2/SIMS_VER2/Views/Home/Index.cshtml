@@ -4,9 +4,23 @@
 
 @if (User.Identity?.IsAuthenticated == true)
 {
-    <h1 class="page-title">
-        <i class="bi bi-house-door-fill"></i> Welcome, @User.Identity.Name!
-    </h1>
+    <div class="page-header mb-4">
+        <h2 class="page-title">
+            <i class="bi bi-house-door-fill text-primary"></i> Welcome, @User.Identity.Name!
+        </h2>
+        @if (User.IsInRole("Admin"))
+        {
+            <p class="text-muted">Manage students, courses, and course offerings efficiently.</p>
+        }
+        else if (User.IsInRole("Student"))
+        {
+            <p class="text-muted">Browse courses, enroll in classes, and track your academic progress.</p>
+        }
+        else if (User.IsInRole("Faculty"))
+        {
+            <p class="text-muted">Manage course offerings, view enrolled students, and enter grades.</p>
+        }
+    </div>
     
     <div class="stats-grid">
         @if (User.IsInRole("Admin"))
@@ -187,7 +201,7 @@ else
             <div class="col-md-4 mb-4">
                 <div class="card h-100">
                     <div class="card-body text-center">
-                        <i class="bi bi-shield-check-fill" style="font-size: 3rem; color: var(--primary-color);"></i>
+                        <i class="bi bi-shield-fill" style="font-size: 3rem; color: var(--primary-color);"></i>
                         <h5 class="mt-3">For Administrators</h5>
                         <p class="text-muted">Manage students, courses, and course offerings efficiently.</p>
                     </div>

@@ -25,14 +25,22 @@
             <tbody>
                 @foreach (var item in Model)
                 {
-                    var enrolledCount = item.Enrollments?.Count ?? 0;
+                    var enrolledCount = item.Enrollments?.Count(e => e.Status == "ENROLLED") ?? 0;
+                    var isFull = enrolledCount >= item.MaxStudents;
+                    var isAlmostFull = enrolledCount >= (item.MaxStudents * 0.8);
+                    var enrollmentColor = isFull ? "danger" : isAlmostFull ? "warning" : "success";
+                    var maxColor = "secondary";
                     <tr>
                         <td><strong>@item.ClassCode</strong></td>
                         <td>@item.Course?.CourseName</td>
                         <td>@item.Course?.CourseCode</td>
                         <td>@item.Semester</td>
                         <td>@item.Year</td>
-                        <td>@enrolledCount / @item.MaxStudents</td>
+                        <td>
+                            <span class="badge bg-@enrollmentColor fw-bold">@enrolledCount</span>
+                            <span class="text-muted">/</span>
+                            <span class="badge bg-@maxColor">@item.MaxStudents</span>
+                        </td>
                         <td>
                             <span class="badge bg-@(item.Status == "OPEN" ? "success" : item.Status == "ONGOING" ? "primary" : "secondary")">
                                 @item.Status

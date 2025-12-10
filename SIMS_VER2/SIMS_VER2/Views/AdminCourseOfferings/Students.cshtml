@@ -1,29 +1,29 @@
 @model IEnumerable<SIMS_VER2.Models.Enrollment>
 @{
-    ViewData["Title"] = "Quản lý Sinh viên trong lớp";
+    ViewData["Title"] = "Manage Students in Class";
     var offering = ViewBag.Offering as SIMS_VER2.Models.CourseOffering;
 }
 
-<h2>Quản lý Sinh viên - @offering?.ClassCode</h2>
+<h2>Manage Students - @offering?.ClassCode</h2>
 <hr />
 
 <div class="mb-3">
-    <h4>Thông tin lớp: @offering?.Course?.CourseName - @offering?.Semester/@offering?.Year</h4>
+    <h4>Class Information: @offering?.Course?.CourseName - @offering?.Semester/@offering?.Year</h4>
 </div>
 
 <div class="card mb-3">
-    <div class="card-header">Thêm sinh viên</div>
+    <div class="card-header">Add Student</div>
     <div class="card-body">
         <form asp-action="AddStudent" method="post">
             <input type="hidden" name="offeringId" value="@offering?.Id" />
             <div class="row">
                 <div class="col-md-6">
                     <select name="studentId" class="form-control" asp-items="ViewBag.Students">
-                        <option value="">-- Chọn sinh viên --</option>
+                        <option value="">-- Select Student --</option>
                     </select>
                 </div>
                 <div class="col-md-2">
-                    <button type="submit" class="btn btn-primary">Thêm</button>
+                    <button type="submit" class="btn btn-primary">Add</button>
                 </div>
             </div>
         </form>
@@ -33,12 +33,12 @@
 <table class="table table-striped">
     <thead>
         <tr>
-            <th>Mã SV</th>
-            <th>Họ tên</th>
-            <th>Chương trình</th>
-            <th>Trạng thái</th>
-            <th>Điểm</th>
-            <th>Thao tác</th>
+            <th>Student Code</th>
+            <th>Full Name</th>
+            <th>Program</th>
+            <th>Status</th>
+            <th>Grade</th>
+            <th>Actions</th>
         </tr>
     </thead>
     <tbody>
@@ -51,10 +51,10 @@
                 <td>@item.Status</td>
                 <td>@(item.Grade?.ToString("F2") ?? "N/A")</td>
                 <td>
-                    <form asp-action="RemoveStudent" method="post" class="d-inline" onsubmit="return confirm('Bạn có chắc muốn xóa sinh viên này khỏi lớp?');">
+                    <form asp-action="RemoveStudent" method="post" class="d-inline" onsubmit="return confirm('Are you sure you want to remove this student from the class?');">
                         <input type="hidden" name="offeringId" value="@offering?.Id" />
                         <input type="hidden" name="enrollmentId" value="@item.Id" />
-                        <button type="submit" class="btn btn-sm btn-danger">Xóa</button>
+                        <button type="submit" class="btn btn-sm btn-danger">Remove</button>
                     </form>
                 </td>
             </tr>
@@ -63,6 +63,6 @@
 </table>
 
 <div>
-    <a asp-action="Index" class="btn btn-secondary">Quay lại</a>
+    <a asp-action="Index" class="btn btn-secondary">Back to List</a>
 </div>
 

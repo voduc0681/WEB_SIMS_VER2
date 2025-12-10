@@ -1,0 +1,63 @@
+@model IEnumerable<SIMS_VER2.Models.Class>
+@{
+    ViewData["Title"] = "My Classes";
+}
+
+<h2>My Classes</h2>
+<hr />
+
+@if (Model != null && Model.Any())
+{
+    <div class="table-responsive">
+        <table class="table table-striped table-hover">
+            <thead class="table-dark">
+                <tr>
+                    <th>Class Code</th>
+                    <th>Class Name</th>
+                    <th>Semester</th>
+                    <th>Year</th>
+                    <th>Program</th>
+                    <th>Students</th>
+                    <th>Courses</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td><strong>@item.ClassCode</strong></td>
+                        <td>@item.ClassName</td>
+                        <td>@item.Semester</td>
+                        <td>@item.Year</td>
+                        <td>@(item.Program ?? "N/A")</td>
+                        <td>@item.ClassEnrollments.Count / @item.MaxStudents</td>
+                        <td>@item.ClassCourses.Count</td>
+                        <td>
+                            <span class="badge bg-@(item.Status == "OPEN" ? "success" : item.Status == "ONGOING" ? "primary" : "secondary")">
+                                @item.Status
+                            </span>
+                        </td>
+                        <td>
+                            <a asp-action="ClassDetails" asp-route-id="@item.Id" class="btn btn-sm btn-info">Details</a>
+                            <a asp-action="ClassStudents" asp-route-id="@item.Id" class="btn btn-sm btn-primary">Manage Students</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+else
+{
+    <div class="alert alert-info">
+        <h5>No classes assigned</h5>
+        <p>You are not currently assigned to any classes.</p>
+    </div>
+}
+
+<div class="mt-4">
+    <a asp-controller="FacultyDashboard" asp-action="Dashboard" class="btn btn-secondary">Back to Dashboard</a>
+</div>
+

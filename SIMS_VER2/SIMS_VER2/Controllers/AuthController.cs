@@ -33,22 +33,40 @@ namespace SIMS_VER2.Controllers
                 return View(model);
             }
 
-            var user = await _userService.ValidateUserAsync(model.Username, model.Password);
-            if (user == null)
+            // Trim username to handle whitespace
+            var trimmedUsername = model.Username?.Trim();
+            if (string.IsNullOrWhiteSpace(trimmedUsername))
             {
-                // Additional check: verify if user exists but password is wrong
-                var userExists = await _userService.GetByUsernameAsync(model.Username);
-                if (userExists != null && !userExists.Active)
-                {
-                    ModelState.AddModelError("", "Your account is inactive. Please contact administrator.");
-                }
-                else
-                {
-                    ModelState.AddModelError("", "Invalid username or password. Please check your credentials and try again.");
-                }
+                ModelState.AddModelError("", "Username is required.");
                 return View(model);
             }
 
+            // Check if user exists first (for better error messages)
+            var userExists = await _userService.GetByUsernameAsync(trimmedUsername);
+            if (userExists == null)
+            {
+                // User doesn't exist - don't reveal this for security, use generic message
+                ModelState.AddModelError("", "Invalid username or password. Please check your credentials and try again.");
+                return View(model);
+            }
+
+            // Check if account is inactive
+            if (!userExists.Active)
+                {
+                    ModelState.AddModelError("", "Your account is inactive. Please contact administrator.");
+                return View(model);
+                }
+
+            // Validate password
+            var user = await _userService.ValidateUserAsync(trimmedUsername, model.Password);
+            if (user == null)
+                {
+                // Password is incorrect
+                    ModelState.AddModelError("", "Invalid username or password. Please check your credentials and try again.");
+                return View(model);
+            }
+
+            // User is valid and authenticated
             var claims = new List<Claim>
             {
                 new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
@@ -97,18 +115,64 @@ namespace SIMS_VER2.Controllers
                 return View(model);
             }
 
+            // Trim username and full name to handle whitespace
+            if (!string.IsNullOrWhiteSpace(model.Username))
+            {
+                model.Username = model.Username.Trim();
+            }
+
+            if (!string.IsNullOrWhiteSpace(model.FullName))
+            {
+                model.FullName = model.FullName.Trim();
+            }
+
+            // Validate trimmed values
+            if (string.IsNullOrWhiteSpace(model.Username) || model.Username.Length < 3)
+            {
+                ModelState.AddModelError("", "Username must be at least 3 characters.");
+                return View(model);
+            }
+
+            if (string.IsNullOrWhiteSpace(model.FullName) || model.FullName.Length < 2)
+            {
+                ModelState.AddModelError("", "Full name must be at least 2 characters.");
+                return View(model);
+            }
+
+            try
+            {
             var result = await _userService.RegisterStudentAsync(model);
             if (!result)
             {
-                ModelState.AddModelError("", "Registration failed. Please check your student code or username may already exist.");
+                    // Check if username already exists
+                    var userExists = await _userService.GetByUsernameAsync(model.Username);
+                    if (userExists != null)
+                    {
+                        ModelState.AddModelError("Username", "Username already exists. Please choose a different username.");
+                    }
+                    else
+                    {
+                        ModelState.AddModelError("", "Registration failed. Please check your information and try again.");
+                    }
                 return View(model);
             }
 
             TempData["Success"] = "Registration successful! Please login.";
             return RedirectToAction(nameof(Login));
+            }
+            catch (Exception ex)
+            {
+                // Log exception for debugging
+                System.Diagnostics.Debug.WriteLine($"Registration exception: {ex.Message}");
+                System.Diagnostics.Debug.WriteLine($"Stack trace: {ex.StackTrace}");
+                
+                ModelState.AddModelError("", $"An error occurred during registration: {ex.Message}. Please try again.");
+                return View(model);
+            }
         }
 
         [HttpPost]
+        [HttpGet] // Allow both GET and POST for logout
         public async Task<IActionResult> Logout()
         {
             await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);

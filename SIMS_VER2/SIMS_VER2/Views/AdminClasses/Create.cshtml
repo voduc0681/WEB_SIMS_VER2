@@ -1,0 +1,278 @@
+@model SIMS_VER2.Models.Class
+@{
+    ViewData["Title"] = "Create Class";
+    var defaultYear = ViewBag.DefaultYear ?? DateTime.Now.Year;
+    var defaultSemester = ViewBag.DefaultSemester ?? "Fall";
+    var defaultMaxStudents = ViewBag.DefaultMaxStudents ?? 30;
+}
+
+<div class="row">
+    <div class="col-md-10">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0"><i class="bi bi-plus-circle"></i> Create New Class</h4>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle"></i> <strong>Quick Setup:</strong> After creating the class, you'll be redirected to add courses and students.
+                </div>
+
+                <form asp-action="Create" id="createClassForm">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+                    
+                    <!-- Basic Information -->
+                    <div class="card mb-3">
+                        <div class="card-header bg-light">
+                            <h5 class="mb-0">Basic Information</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group mb-3">
+                                        <label asp-for="ClassCode" class="form-label">
+                                            Class Code <span class="text-danger">*</span>
+                                            <button type="button" class="btn btn-sm btn-outline-secondary ms-2" id="btnGenerateCode" title="Auto-generate class code">
+                                                <i class="bi bi-magic"></i> Auto
+                                            </button>
+                                        </label>
+                                        <input asp-for="ClassCode" class="form-control" placeholder="e.g., CS2024-01" />
+                                        <span asp-validation-for="ClassCode" class="text-danger"></span>
+                                        <small class="form-text text-muted">Unique identifier for this class (e.g., CS2024-01, IT2024-F01)</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group mb-3">
+                                        <label asp-for="ClassName" class="form-label">
+                                            Class Name <span class="text-danger">*</span>
+                                        </label>
+                                        <input asp-for="ClassName" class="form-control" placeholder="e.g., Computer Science Class 2024 - Batch 01" />
+                                        <span asp-validation-for="ClassName" class="text-danger"></span>
+                                        <small class="form-text text-muted">Full descriptive name for this class</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Academic Information -->
+                    <div class="card mb-3">
+                        <div class="card-header bg-light">
+                            <h5 class="mb-0">Academic Information</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <div class="form-group mb-3">
+                                        <label asp-for="Program" class="form-label">
+                                            Program
+                                        </label>
+                                        <select asp-for="Program" class="form-select" id="programSelect">
+                                            <option value="">-- Select Program (Optional) --</option>
+                                            @foreach (var program in ViewBag.Programs as List<string>)
+                                            {
+                                                <option value="@program">@program</option>
+                                            }
+                                        </select>
+                                        <span asp-validation-for="Program" class="text-danger"></span>
+                                        <small class="form-text text-muted">Selecting a program will filter available courses when assigning</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-group mb-3">
+                                        <label asp-for="Semester" class="form-label">
+                                            Semester <span class="text-danger">*</span>
+                                        </label>
+                                        <select asp-for="Semester" class="form-select" id="semesterSelect">
+                                            <option value="">-- Select Semester --</option>
+                                            <option value="Fall" selected="@(defaultSemester == "Fall")">Fall</option>
+                                            <option value="Spring" selected="@(defaultSemester == "Spring")">Spring</option>
+                                            <option value="Summer" selected="@(defaultSemester == "Summer")">Summer</option>
+                                        </select>
+                                        <span asp-validation-for="Semester" class="text-danger"></span>
+                                        <small class="form-text text-muted">Current default: <strong>@defaultSemester</strong></small>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-group mb-3">
+                                        <label asp-for="Year" class="form-label">
+                                            Year <span class="text-danger">*</span>
+                                        </label>
+                                        <select asp-for="Year" class="form-select" id="yearSelect">
+                                            <option value="">-- Select Year --</option>
+                                            @foreach (var year in ViewBag.Years as List<int>)
+                                            {
+                                                <option value="@year" selected="@(year == defaultYear)">@year</option>
+                                            }
+                                        </select>
+                                        <span asp-validation-for="Year" class="text-danger"></span>
+                                        <small class="form-text text-muted">Current default: <strong>@defaultYear</strong></small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Class Settings -->
+                    <div class="card mb-3">
+                        <div class="card-header bg-light">
+                            <h5 class="mb-0">Class Settings</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group mb-3">
+                                        <label asp-for="MaxStudents" class="form-label">
+                                            Maximum Students <span class="text-danger">*</span>
+                                        </label>
+                                        <select class="form-select" id="maxStudentsSelect">
+                                            <option value="">-- Select or Enter --</option>
+                                            @foreach (var max in ViewBag.MaxStudentsOptions as List<int>)
+                                            {
+                                                <option value="@max" selected="@(max == defaultMaxStudents)">@max students</option>
+                                            }
+                                            <option value="custom">Custom (Enter manually)</option>
+                                        </select>
+                                        <input asp-for="MaxStudents" type="number" class="form-control mt-2" id="maxStudentsInput" value="@defaultMaxStudents" min="1" max="1000" placeholder="Enter number of students" />
+                                        <span asp-validation-for="MaxStudents" class="text-danger"></span>
+                                        <small class="form-text text-muted">Default: <strong>@defaultMaxStudents</strong> students. Select from common values or choose "Custom" to enter manually.</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group mb-3">
+                                        <label asp-for="InstructorUserId" class="form-label">
+                                            Instructor <span class="text-muted">(Optional)</span>
+                                        </label>
+                                        <select asp-for="InstructorUserId" class="form-select">
+                                            <option value="">-- Select Instructor (Optional) --</option>
+                                            @foreach (var instructor in ViewBag.Instructors as SelectList)
+                                            {
+                                                <option value="@instructor.Value">@instructor.Text</option>
+                                            }
+                                        </select>
+                                        <span asp-validation-for="InstructorUserId" class="text-danger"></span>
+                                        <small class="form-text text-muted">You can assign instructor later. It's recommended to assign after adding courses and students.</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group mb-3">
+                                <label asp-for="Description" class="form-label">
+                                    Description <span class="text-muted">(Optional)</span>
+                                </label>
+                                <textarea asp-for="Description" class="form-control" rows="3" placeholder="Enter class description or notes..."></textarea>
+                                <span asp-validation-for="Description" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="bi bi-check-circle"></i> Create Class
+                        </button>
+                        <a asp-action="Index" class="btn btn-secondary btn-lg">
+                            <i class="bi bi-x-circle"></i> Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script>
+        // Handle MaxStudents dropdown/input toggle
+        const maxStudentsSelect = document.getElementById('maxStudentsSelect');
+        const maxStudentsInput = document.getElementById('maxStudentsInput');
+        
+        // Initialize: hide input if default value is selected
+        if (maxStudentsSelect.value && maxStudentsSelect.value !== 'custom' && maxStudentsSelect.value !== '') {
+            maxStudentsInput.style.display = 'none';
+        }
+        
+        maxStudentsSelect.addEventListener('change', function() {
+            if (this.value === 'custom') {
+                maxStudentsInput.style.display = 'block';
+                maxStudentsInput.value = '';
+                maxStudentsInput.focus();
+            } else if (this.value && this.value !== '') {
+                maxStudentsInput.value = this.value;
+                maxStudentsInput.style.display = 'none';
+            } else {
+                maxStudentsInput.style.display = 'block';
+            }
+        });
+        
+        // Ensure MaxStudents value is set before form submit
+        document.getElementById('createClassForm').addEventListener('submit', function(e) {
+            if (maxStudentsSelect.value && maxStudentsSelect.value !== 'custom' && maxStudentsSelect.value !== '') {
+                maxStudentsInput.value = maxStudentsSelect.value;
+            }
+            if (!maxStudentsInput.value || maxStudentsInput.value === '' || parseInt(maxStudentsInput.value) <= 0) {
+                e.preventDefault();
+                alert('Please select or enter Maximum Students (must be greater than 0)');
+                maxStudentsInput.style.display = 'block';
+                maxStudentsInput.focus();
+                return false;
+            }
+        });
+
+        // Auto-generate Class Code
+        document.getElementById('btnGenerateCode').addEventListener('click', function() {
+            const program = document.getElementById('programSelect').value;
+            const semester = document.getElementById('semesterSelect').value;
+            const year = document.getElementById('yearSelect').value || '@defaultYear';
+            
+            if (!semester) {
+                alert('Please select Semester first');
+                return;
+            }
+            
+            if (!year) {
+                alert('Please select Year first');
+                return;
+            }
+            
+            let code = '';
+            if (program) {
+                // Get first letters of program words
+                const programCode = program.split(' ').map(w => w[0]).join('').toUpperCase();
+                code = programCode;
+            } else {
+                code = 'CLS'; // Default
+            }
+            
+            // Add year
+            code += year;
+            
+            // Add semester code
+            const semesterCode = semester.substring(0, 1).toUpperCase();
+            code += '-' + semesterCode;
+            
+            // Add batch number (01)
+            code += '01';
+            
+            document.querySelector('input[name="ClassCode"]').value = code;
+        });
+
+        // Auto-suggest Class Name when Program, Semester, Year change
+        function updateClassName() {
+            const program = document.getElementById('programSelect').value;
+            const semester = document.getElementById('semesterSelect').value;
+            const year = document.getElementById('yearSelect').value;
+            
+            if (program && semester && year) {
+                const className = `${program} Class ${year} - ${semester} - Batch 01`;
+                const nameInput = document.querySelector('input[name="ClassName"]');
+                if (!nameInput.value || nameInput.value.includes('Class')) {
+                    nameInput.value = className;
+                }
+            }
+        }
+
+        document.getElementById('programSelect').addEventListener('change', updateClassName);
+        document.getElementById('semesterSelect').addEventListener('change', updateClassName);
+        document.getElementById('yearSelect').addEventListener('change', updateClassName);
+    </script>
+}
+

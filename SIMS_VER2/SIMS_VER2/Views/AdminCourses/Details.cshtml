@@ -1,33 +1,176 @@
 @model SIMS_VER2.Models.Course
 @{
-    ViewData["Title"] = "Chi tiết Môn học";
+    ViewData["Title"] = "Course Details";
 }
 
-<h2>Chi tiết Môn học</h2>
+<h2>Course Details: @Model.CourseCode</h2>
 <hr />
 
-<dl class="row">
-    <dt class="col-sm-2">Mã môn</dt>
-    <dd class="col-sm-10">@Model.CourseCode</dd>
-    
-    <dt class="col-sm-2">Tên môn</dt>
-    <dd class="col-sm-10">@Model.CourseName</dd>
-    
-    <dt class="col-sm-2">Mô tả</dt>
-    <dd class="col-sm-10">@(Model.Description ?? "N/A")</dd>
-    
-    <dt class="col-sm-2">Số tín chỉ</dt>
-    <dd class="col-sm-10">@Model.Credits</dd>
-    
-    <dt class="col-sm-2">Chương trình</dt>
-    <dd class="col-sm-10">@(Model.Program ?? "N/A")</dd>
-    
-    <dt class="col-sm-2">Loại</dt>
-    <dd class="col-sm-10">@(Model.Type ?? "N/A")</dd>
-</dl>
-
-<div>
-    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">Sửa</a>
-    <a asp-action="Index" class="btn btn-secondary">Quay lại</a>
+<div class="row">
+    <div class="col-md-6">
+        <dl class="row">
+            <dt class="col-sm-4">Course Code</dt>
+            <dd class="col-sm-8"><strong>@Model.CourseCode</strong></dd>
+            
+            <dt class="col-sm-4">Course Name</dt>
+            <dd class="col-sm-8">@Model.CourseName</dd>
+            
+            <dt class="col-sm-4">Description</dt>
+            <dd class="col-sm-8">@(Model.Description ?? "N/A")</dd>
+            
+            <dt class="col-sm-4">Credits</dt>
+            <dd class="col-sm-8">@Model.Credits</dd>
+            
+            <dt class="col-sm-4">Program</dt>
+            <dd class="col-sm-8">
+                @if (!string.IsNullOrEmpty(Model.Program))
+                {
+                    <span class="badge bg-info">@Model.Program</span>
+                }
+                else
+                {
+                    <span class="text-muted">N/A</span>
+                }
+            </dd>
+            
+            <dt class="col-sm-4">Type</dt>
+            <dd class="col-sm-8">@(Model.Type ?? "N/A")</dd>
+            
+            <dt class="col-sm-4">Assigned to Classes</dt>
+            <dd class="col-sm-8">
+                <span class="badge bg-primary">@Model.ClassCourses.Count</span> class(es)
+            </dd>
+        </dl>
+    </div>
 </div>
+
+<div class="mt-3">
+    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">Edit</a>
+    <a asp-action="Index" class="btn btn-secondary">Back to List</a>
+</div>
+
+<hr />
+
+<!-- Classes Section - Display classes teaching this course -->
+<div class="card mt-4">
+    <div class="card-header">
+        <h5>Classes Teaching This Course (@Model.ClassCourses.Count)</h5>
+    </div>
+    <div class="card-body">
+        @if (Model.ClassCourses.Any())
+        {
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Class Code</th>
+                            <th>Class Name</th>
+                            <th>Semester</th>
+                            <th>Year</th>
+                            <th>Program</th>
+                            <th>Instructor</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var classCourse in Model.ClassCourses.OrderBy(cc => cc.Class.Year).ThenBy(cc => cc.Class.Semester))
+                        {
+                            <tr>
+                                <td><strong>@classCourse.Class.ClassCode</strong></td>
+                                <td>@classCourse.Class.ClassName</td>
+                                <td>@classCourse.Class.Semester</td>
+                                <td>@classCourse.Class.Year</td>
+                                <td>
+                                    @if (!string.IsNullOrEmpty(classCourse.Class.Program))
+                                    {
+                                        <span class="badge bg-info">@classCourse.Class.Program</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">N/A</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (classCourse.Instructor != null)
+                                    {
+                                        <span class="badge bg-success">@classCourse.Instructor.Username</span>
+                                    }
+                                    else if (classCourse.Class.Instructor != null)
+                                    {
+                                        <span class="badge bg-secondary">@classCourse.Class.Instructor.Username (Class)</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">Not assigned</span>
+                                    }
+                                </td>
+                                <td>
+                                    <span class="badge bg-@(classCourse.Status == "ACTIVE" ? "success" : "secondary")">
+                                        @classCourse.Status
+                                    </span>
+                                </td>
+                                <td>
+                                    <a asp-controller="AdminClasses" asp-action="Details" asp-route-id="@classCourse.Class.Id" 
+                                       class="btn btn-sm btn-info" title="View Class Details">
+                                        View Class
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <p class="text-muted">This course is not assigned to any class yet.</p>
+            <p class="text-muted">
+                <small>To assign this course to a class, go to <a asp-controller="AdminClasses" asp-action="Index">Classes</a> and select a class, then click "Assign Course".</small>
+            </p>
+        }
+    </div>
+</div>
+
+<!-- Course Offerings Section (Legacy) -->
+@if (Model.CourseOfferings.Any())
+{
+    <div class="card mt-4">
+        <div class="card-header">
+            <h5>Course Offerings (Legacy) (@Model.CourseOfferings.Count)</h5>
+        </div>
+        <div class="card-body">
+            <p class="text-muted"><small>These are the old course offerings. New classes should use the Class-Course relationship above.</small></p>
+            <div class="table-responsive">
+                <table class="table table-sm">
+                    <thead>
+                        <tr>
+                            <th>Class Code</th>
+                            <th>Semester</th>
+                            <th>Year</th>
+                            <th>Instructor</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var offering in Model.CourseOfferings)
+                        {
+                            <tr>
+                                <td>@offering.ClassCode</td>
+                                <td>@offering.Semester</td>
+                                <td>@offering.Year</td>
+                                <td>@(offering.Instructor?.Username ?? "Not assigned")</td>
+                                <td>
+                                    <span class="badge bg-@(offering.Status == "OPEN" ? "success" : offering.Status == "ONGOING" ? "primary" : "secondary")">
+                                        @offering.Status
+                                    </span>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+}
 

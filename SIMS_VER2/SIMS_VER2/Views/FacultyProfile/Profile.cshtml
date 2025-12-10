@@ -3,41 +3,67 @@
     ViewData["Title"] = "Faculty Profile";
 }
 
-<h2>My Profile</h2>
-<hr />
+<div class="page-header mb-4">
+    <h2 class="page-title">
+        <i class="bi bi-person-circle text-primary"></i> My Profile
+    </h2>
+    <p class="text-muted">Manage your account information and settings</p>
+</div>
 
 <div class="row">
-    <div class="col-md-8">
+    <div class="col-md-10 col-lg-8">
         <form asp-action="Profile" method="post">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
             <input type="hidden" asp-for="Id" />
             <input type="hidden" asp-for="PasswordHash" />
             <input type="hidden" asp-for="Role" />
             <input type="hidden" asp-for="Active" />
             
-            <div class="card mb-4">
-                <div class="card-header">Account Information</div>
+            <div class="card mb-4 shadow-sm">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="bi bi-person-badge"></i> Account Information
+                    </h5>
+                </div>
                 <div class="card-body">
                     <div class="mb-3">
-                        <label asp-for="Username" class="form-label">Username</label>
-                        <input asp-for="Username" class="form-control" />
-                        <span asp-validation-for="Username" class="text-danger"></span>
-                        <small class="form-text text-muted">You can change your username. You will need to login again with the new username.</small>
+                        <label asp-for="Username" class="form-label">
+                            <i class="bi bi-person"></i> Username
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-at"></i></span>
+                            <input asp-for="Username" class="form-control" placeholder="Enter your username" />
+                        </div>
+                        <span asp-validation-for="Username" class="text-danger small d-block mt-1"></span>
+                        <small class="form-text text-muted">
+                            <i class="bi bi-info-circle"></i> You can change your username. You will need to login again with the new username.
+                        </small>
                     </div>
                 </div>
             </div>
 
-            <div class="card mb-4">
-                <div class="card-header">Account Details (Read-only)</div>
+            <div class="card mb-4 shadow-sm">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="bi bi-info-circle"></i> Account Details (Read-only)
+                    </h5>
+                </div>
                 <div class="card-body">
-                    <dl class="row">
-                        <dt class="col-sm-4">Role:</dt>
+                    <dl class="row mb-0">
+                        <dt class="col-sm-4">
+                            <i class="bi bi-shield-check text-primary"></i> Role:
+                        </dt>
                         <dd class="col-sm-8">
-                            <span class="badge bg-info">@Model.Role</span>
+                            <span class="badge bg-info fs-6">
+                                <i class="bi bi-person-badge"></i> @Model.Role
+                            </span>
                         </dd>
-                        <dt class="col-sm-4">Status:</dt>
+                        <dt class="col-sm-4">
+                            <i class="bi bi-toggle-on text-primary"></i> Status:
+                        </dt>
                         <dd class="col-sm-8">
-                            <span class="badge bg-@(Model.Active ? "success" : "danger")">
+                            <span class="badge bg-@(Model.Active ? "success" : "danger") fs-6">
+                                <i class="bi bi-@(Model.Active ? "check-circle" : "x-circle")"></i> 
                                 @(Model.Active ? "Active" : "Inactive")
                             </span>
                         </dd>
@@ -45,9 +71,16 @@
                 </div>
             </div>
 
-            <div class="form-group">
-                <button type="submit" class="btn btn-primary">Save Changes</button>
-                <a asp-controller="FacultyDashboard" asp-action="Dashboard" class="btn btn-secondary">Back to Dashboard</a>
+            <div class="form-group mt-4 pt-3 border-top">
+                <button type="submit" class="btn btn-primary btn-lg me-2">
+                    <i class="bi bi-check-circle"></i> Save Changes
+                </button>
+                <a asp-action="ChangePassword" class="btn btn-warning btn-lg me-2">
+                    <i class="bi bi-key"></i> Change Password
+                </a>
+                <a asp-controller="FacultyDashboard" asp-action="Dashboard" class="btn btn-outline-secondary btn-lg">
+                    <i class="bi bi-arrow-left"></i> Back to Dashboard
+                </a>
             </div>
         </form>
     </div>

@@ -1,0 +1,95 @@
+@{
+    ViewData["Title"] = "Assign Course to Class";
+    var classEntity = ViewBag.Class as SIMS_VER2.Models.Class;
+    var programFilter = ViewBag.ProgramFilter as string;
+}
+
+<h2>Assign Course to Class: @classEntity?.ClassCode</h2>
+<hr />
+
+<div class="row mb-3">
+    <div class="col-md-6">
+        <dl class="row">
+            <dt class="col-sm-4">Class Code:</dt>
+            <dd class="col-sm-8"><strong>@classEntity?.ClassCode</strong></dd>
+            
+            <dt class="col-sm-4">Class Name:</dt>
+            <dd class="col-sm-8">@classEntity?.ClassName</dd>
+            
+            <dt class="col-sm-4">Semester/Year:</dt>
+            <dd class="col-sm-8">@classEntity?.Semester / @classEntity?.Year</dd>
+            
+            <dt class="col-sm-4">Program:</dt>
+            <dd class="col-sm-8">
+                @if (!string.IsNullOrEmpty(classEntity?.Program))
+                {
+                    <span class="badge bg-info">@classEntity.Program</span>
+                }
+                else
+                {
+                    <span class="text-muted">N/A</span>
+                }
+            </dd>
+        </dl>
+    </div>
+</div>
+
+@if (!string.IsNullOrEmpty(programFilter))
+{
+    <div class="alert alert-info">
+        <i class="bi bi-info-circle"></i> 
+        <strong>Program Filter Applied:</strong> Only courses with Program "<strong>@programFilter</strong>" are shown below.
+        This ensures logical consistency between class and course programs.
+    </div>
+}
+
+<div class="card">
+    <div class="card-header">
+        <h5>Select Course to Assign</h5>
+    </div>
+    <div class="card-body">
+        <form asp-action="AssignCourse" method="post">
+            <input type="hidden" name="id" value="@classEntity?.Id" />
+            <div class="row">
+                <div class="col-md-6">
+                    <label class="form-label">Course <span class="text-danger">*</span></label>
+                    <select name="courseId" class="form-select" asp-items="ViewBag.AvailableCourses" required>
+                        <option value="">-- Select Course --</option>
+                    </select>
+                    <small class="form-text text-muted">
+                        @if (!string.IsNullOrEmpty(programFilter))
+                        {
+                            <span>Only courses with Program "<strong>@programFilter</strong>" are available.</span>
+                        }
+                        else
+                        {
+                            <span>All available courses are shown.</span>
+                        }
+                    </small>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Instructor (Optional)</label>
+                    <select name="instructorUserId" class="form-select" asp-items="ViewBag.Instructors">
+                        <option value="">-- Select Instructor (Optional) --</option>
+                    </select>
+                    <small class="form-text text-muted">You can assign a specific instructor for this course in this class.</small>
+                </div>
+            </div>
+            <div class="mt-3">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-check-circle"></i> Assign Course
+                </button>
+                <a asp-action="Details" asp-route-id="@classEntity?.Id" class="btn btn-secondary">
+                    <i class="bi bi-x-circle"></i> Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="mt-3">
+    <a asp-action="Details" asp-route-id="@classEntity?.Id" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left"></i> Back to Class Details
+    </a>
+</div>
+

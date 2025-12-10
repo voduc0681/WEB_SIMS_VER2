@@ -10,6 +10,17 @@ namespace SIMS_VER2.Services
         Task<User?> GetByUsernameAsync(string username);
         Task<bool> RegisterStudentAsync(RegisterViewModel model);
         Task<bool> UsernameExistsAsync(string username);
+        
+        // New methods for user management
+        Task<User> CreateFacultyAsync(string username, string password);
+        Task<bool> UpdateUserAsync(User user);
+        Task<bool> UpdatePasswordAsync(int userId, string newPassword);
+        Task<bool> DeleteUserAsync(int userId);
+        Task<IEnumerable<User>> GetAllFacultyAsync();
+        Task<IEnumerable<User>> GetAllUsersAsync();
     }
 }
+
+
+
 

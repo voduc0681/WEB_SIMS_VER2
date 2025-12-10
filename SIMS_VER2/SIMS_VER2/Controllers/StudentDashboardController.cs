@@ -132,45 +132,15 @@ namespace SIMS_VER2.Controllers
             }
         }
 
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Enroll(int courseOfferingId)
-        {
-            var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
-            var student = await _studentService.GetByUserIdAsync(userId);
-
-            if (student == null)
-            {
-                TempData["Error"] = "Student not found.";
-                return RedirectToAction(nameof(BrowseCourses));
-            }
-
-            try
-            {
-                var canEnroll = await _enrollmentService.CanEnrollAsync(student.Id, courseOfferingId);
-                if (!canEnroll)
-                {
-                    TempData["Error"] = "Cannot enroll in this course. It may be full or you are already enrolled.";
-                    return RedirectToAction(nameof(BrowseCourses));
-                }
-
-                var enrollment = new Models.Enrollment
-                {
-                    StudentId = student.Id,
-                    CourseOfferingId = courseOfferingId,
-                    Status = "ENROLLED"
-                };
-
-                await _enrollmentService.CreateAsync(enrollment);
-                TempData["Success"] = "Successfully enrolled in the course!";
-            }
-            catch (Exception ex)
-            {
-                TempData["Error"] = $"Error enrolling in course: {ex.Message}";
-            }
-
-            return RedirectToAction(nameof(BrowseCourses));
-        }
+        // REMOVED: Students can no longer self-enroll
+        // Only Admin and Faculty can add students to classes
+        // [HttpPost]
+        // [ValidateAntiForgeryToken]
+        // public async Task<IActionResult> Enroll(int courseOfferingId)
+        // {
+        //     TempData["Error"] = "Students cannot self-enroll. Please contact your administrator or faculty.";
+        //     return RedirectToAction(nameof(BrowseCourses));
+        // }
 
         public async Task<IActionResult> Grades()
         {

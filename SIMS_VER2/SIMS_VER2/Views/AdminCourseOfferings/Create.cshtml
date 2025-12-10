@@ -1,53 +1,79 @@
 @model SIMS_VER2.Models.CourseOffering
 @{
-    ViewData["Title"] = "Thêm mới Lớp học phần";
+    ViewData["Title"] = "Create Course Offering";
 }
 
-<h2>Thêm mới Lớp học phần</h2>
+<h2>Create New Course Offering</h2>
 <hr />
+
+@if (TempData["Warning"] != null)
+{
+    <div class="alert alert-warning alert-dismissible fade show" role="alert">
+        <i class="bi bi-exclamation-triangle-fill"></i>
+        <strong>Warning!</strong> @TempData["Warning"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
 
 <div class="row">
     <div class="col-md-6">
-        <form asp-action="Create">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <form asp-action="Create" method="post">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="All" class="text-danger mb-3"></div>
             <div class="form-group mb-3">
-                <label asp-for="CourseId" class="form-label">Môn học</label>
+                <label asp-for="CourseId" class="form-label">Course <span class="text-danger">*</span></label>
                 <select asp-for="CourseId" class="form-control" asp-items="ViewBag.Courses">
-                    <option value="">-- Chọn môn học --</option>
+                    <option value="">-- Select Course --</option>
                 </select>
                 <span asp-validation-for="CourseId" class="text-danger"></span>
             </div>
             <div class="form-group mb-3">
-                <label asp-for="Semester" class="form-label"></label>
-                <input asp-for="Semester" class="form-control" />
+                <label asp-for="Semester" class="form-label">Semester <span class="text-danger">*</span></label>
+                <input asp-for="Semester" class="form-control" placeholder="e.g., Fall, Spring, Summer" />
                 <span asp-validation-for="Semester" class="text-danger"></span>
             </div>
             <div class="form-group mb-3">
-                <label asp-for="Year" class="form-label"></label>
-                <input asp-for="Year" type="number" class="form-control" />
+                <label asp-for="Year" class="form-label">Year <span class="text-danger">*</span></label>
+                <input asp-for="Year" type="number" class="form-control" min="2020" max="2100" value="@(Model.Year > 0 ? Model.Year : DateTime.Now.Year)" />
                 <span asp-validation-for="Year" class="text-danger"></span>
             </div>
             <div class="form-group mb-3">
-                <label asp-for="ClassCode" class="form-label"></label>
-                <input asp-for="ClassCode" class="form-control" />
+                <label asp-for="ClassCode" class="form-label">Class Code <span class="text-danger">*</span></label>
+                <input asp-for="ClassCode" class="form-control" placeholder="e.g., CS101-A" />
                 <span asp-validation-for="ClassCode" class="text-danger"></span>
             </div>
             <div class="form-group mb-3">
-                <label asp-for="InstructorUserId" class="form-label">Giảng viên</label>
+                <label asp-for="InstructorUserId" class="form-label">
+                    Instructor <span class="text-muted">(Optional)</span>
+                    @if (ViewBag.Instructors != null && ((SelectList)ViewBag.Instructors).Count() == 0)
+                    {
+                        <a asp-controller="AdminFaculty" asp-action="Create" class="btn btn-sm btn-outline-primary ms-2" target="_blank">
+                            <i class="bi bi-person-plus"></i> Create Faculty Account
+                        </a>
+                    }
+                </label>
                 <select asp-for="InstructorUserId" class="form-control" asp-items="ViewBag.Instructors">
-                    <option value="">-- Chọn giảng viên --</option>
+                    <option value="">-- Select Instructor (Optional) --</option>
                 </select>
                 <span asp-validation-for="InstructorUserId" class="text-danger"></span>
+                <small class="form-text text-muted">
+                    You can assign an instructor now or later when editing. 
+                    @if (ViewBag.Instructors != null && ((SelectList)ViewBag.Instructors).Count() == 0)
+                    {
+                        <span class="text-warning">No faculty accounts available. Please create one first.</span>
+                    }
+                </small>
             </div>
             <div class="form-group mb-3">
-                <label asp-for="MaxStudents" class="form-label"></label>
-                <input asp-for="MaxStudents" type="number" class="form-control" />
+                <label asp-for="MaxStudents" class="form-label">Max Students <span class="text-danger">*</span></label>
+                <input asp-for="MaxStudents" type="number" class="form-control" min="1" max="1000" placeholder="Enter maximum number of students" />
                 <span asp-validation-for="MaxStudents" class="text-danger"></span>
+                <small class="form-text text-muted">Enter the maximum number of students allowed in this class.</small>
             </div>
             <div class="form-group mb-3">
-                <label asp-for="Status" class="form-label"></label>
+                <label asp-for="Status" class="form-label">Status</label>
                 <select asp-for="Status" class="form-control">
-                    <option value="OPEN">OPEN</option>
+                    <option value="OPEN" selected="@(string.IsNullOrEmpty(Model.Status) || Model.Status == "OPEN")">OPEN</option>
                     <option value="CLOSED">CLOSED</option>
                     <option value="ONGOING">ONGOING</option>
                     <option value="FINISHED">FINISHED</option>
@@ -55,8 +81,8 @@
                 <span asp-validation-for="Status" class="text-danger"></span>
             </div>
             <div class="form-group">
-                <button type="submit" class="btn btn-primary">Lưu</button>
-                <a asp-action="Index" class="btn btn-secondary">Hủy</a>
+                <button type="submit" class="btn btn-primary">Save</button>
+                <a asp-action="Index" class="btn btn-secondary">Cancel</a>
             </div>
         </form>
     </div>

@@ -1,37 +1,37 @@
 @model SIMS_VER2.Models.CourseOffering
 @{
-    ViewData["Title"] = "Chi tiết Lớp học phần";
+    ViewData["Title"] = "Course Offering Details";
 }
 
-<h2>Chi tiết Lớp học phần</h2>
+<h2>Course Offering Details</h2>
 <hr />
 
 <dl class="row">
-    <dt class="col-sm-2">Mã lớp</dt>
+    <dt class="col-sm-2">Class Code</dt>
     <dd class="col-sm-10">@Model.ClassCode</dd>
     
-    <dt class="col-sm-2">Môn học</dt>
+    <dt class="col-sm-2">Course</dt>
     <dd class="col-sm-10">@Model.Course?.CourseName</dd>
     
-    <dt class="col-sm-2">Học kỳ</dt>
+    <dt class="col-sm-2">Semester</dt>
     <dd class="col-sm-10">@Model.Semester</dd>
     
-    <dt class="col-sm-2">Năm</dt>
+    <dt class="col-sm-2">Year</dt>
     <dd class="col-sm-10">@Model.Year</dd>
     
-    <dt class="col-sm-2">Giảng viên</dt>
+    <dt class="col-sm-2">Instructor</dt>
     <dd class="col-sm-10">@(Model.Instructor?.Username ?? "N/A")</dd>
     
-    <dt class="col-sm-2">Sĩ số tối đa</dt>
+    <dt class="col-sm-2">Max Students</dt>
     <dd class="col-sm-10">@Model.MaxStudents</dd>
     
-    <dt class="col-sm-2">Trạng thái</dt>
+    <dt class="col-sm-2">Status</dt>
     <dd class="col-sm-10">@Model.Status</dd>
 </dl>
 
 <div>
-    <a asp-action="Students" asp-route-id="@Model.Id" class="btn btn-primary">Quản lý Sinh viên</a>
-    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">Sửa</a>
-    <a asp-action="Index" class="btn btn-secondary">Quay lại</a>
+    <a asp-action="Students" asp-route-id="@Model.Id" class="btn btn-primary">Manage Students</a>
+    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">Edit</a>
+    <a asp-action="Index" class="btn btn-secondary">Back to List</a>
 </div>
 

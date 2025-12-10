@@ -18,6 +18,7 @@ namespace SIMS_VER2.Services.Implementations
             return await _context.CourseOfferings
                 .Include(co => co.Course)
                 .Include(co => co.Instructor)
+                .Include(co => co.Enrollments)
                 .ToListAsync();
         }
 
@@ -26,6 +27,7 @@ namespace SIMS_VER2.Services.Implementations
             return await _context.CourseOfferings
                 .Include(co => co.Course)
                 .Include(co => co.Instructor)
+                .Include(co => co.Enrollments)
                 .FirstOrDefaultAsync(co => co.Id == id);
         }
 
@@ -33,6 +35,7 @@ namespace SIMS_VER2.Services.Implementations
         {
             return await _context.CourseOfferings
                 .Include(co => co.Course)
+                .Include(co => co.Enrollments)
                 .Where(co => co.InstructorUserId == instructorUserId)
                 .ToListAsync();
         }

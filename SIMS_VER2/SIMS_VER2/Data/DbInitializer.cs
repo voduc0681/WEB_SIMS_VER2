@@ -23,6 +23,11 @@ namespace SIMS_VER2.Data
             // Check if data already exists
             if (context.Users.Any())
             {
+                // If users exist but classes don't, seed classes
+                if (!context.Classes.Any())
+                {
+                    await SeedClassesAsync(context);
+                }
                 return; // DB has been seeded
             }
 
@@ -297,6 +302,324 @@ namespace SIMS_VER2.Data
                 }
             };
             context.Enrollments.AddRange(enrollments);
+            await context.SaveChangesAsync();
+
+            // Create Classes (New Class Model)
+            var classes = new List<Class>
+            {
+                new Class
+                {
+                    ClassCode = "CS2024-01",
+                    ClassName = "Computer Science Class 2024 - Batch 01",
+                    Semester = "Fall",
+                    Year = 2024,
+                    Program = "Computer Science",
+                    InstructorUserId = faculty1.Id,
+                    MaxStudents = 30,
+                    Status = "OPEN",
+                    Description = "Main class for Computer Science students enrolled in Fall 2024"
+                },
+                new Class
+                {
+                    ClassCode = "IT2024-01",
+                    ClassName = "Information Technology Class 2024 - Batch 01",
+                    Semester = "Fall",
+                    Year = 2024,
+                    Program = "Information Technology",
+                    InstructorUserId = faculty2.Id,
+                    MaxStudents = 35,
+                    Status = "OPEN",
+                    Description = "Main class for IT students enrolled in Fall 2024"
+                },
+                new Class
+                {
+                    ClassCode = "CS2025-01",
+                    ClassName = "Computer Science Class 2025 - Batch 01",
+                    Semester = "Spring",
+                    Year = 2025,
+                    Program = "Computer Science",
+                    InstructorUserId = faculty1.Id,
+                    MaxStudents = 25,
+                    Status = "OPEN",
+                    Description = "Main class for Computer Science students enrolled in Spring 2025"
+                }
+            };
+            context.Classes.AddRange(classes);
+            await context.SaveChangesAsync();
+
+            // Assign Courses to Classes (ClassCourse)
+            var classCourses = new List<ClassCourse>
+            {
+                // CS2024-01 has CS101, CS201, CS301
+                new ClassCourse
+                {
+                    ClassId = classes[0].Id,
+                    CourseId = courses[0].Id, // CS101
+                    InstructorUserId = faculty1.Id,
+                    Status = "ACTIVE"
+                },
+                new ClassCourse
+                {
+                    ClassId = classes[0].Id,
+                    CourseId = courses[1].Id, // CS201
+                    InstructorUserId = faculty1.Id,
+                    Status = "ACTIVE"
+                },
+                new ClassCourse
+                {
+                    ClassId = classes[0].Id,
+                    CourseId = courses[2].Id, // CS301
+                    InstructorUserId = faculty2.Id,
+                    Status = "ACTIVE"
+                },
+                // IT2024-01 has IT101
+                new ClassCourse
+                {
+                    ClassId = classes[1].Id,
+                    CourseId = courses[3].Id, // IT101
+                    InstructorUserId = faculty2.Id,
+                    Status = "ACTIVE"
+                },
+                // CS2025-01 has CS401
+                new ClassCourse
+                {
+                    ClassId = classes[2].Id,
+                    CourseId = courses[4].Id, // CS401
+                    InstructorUserId = faculty1.Id,
+                    Status = "ACTIVE"
+                }
+            };
+            context.ClassCourses.AddRange(classCourses);
+            await context.SaveChangesAsync();
+
+            // Enroll Students to Classes (ClassEnrollment)
+            var classEnrollments = new List<ClassEnrollment>
+            {
+                // CS2024-01 enrollments
+                new ClassEnrollment
+                {
+                    ClassId = classes[0].Id,
+                    StudentId = students[0].Id, // John Doe
+                    Status = "ENROLLED",
+                    EnrollmentDate = DateTime.Now
+                },
+                new ClassEnrollment
+                {
+                    ClassId = classes[0].Id,
+                    StudentId = students[1].Id, // Jane Smith
+                    Status = "ENROLLED",
+                    EnrollmentDate = DateTime.Now
+                },
+                new ClassEnrollment
+                {
+                    ClassId = classes[0].Id,
+                    StudentId = students[4].Id, // Charlie Brown
+                    Status = "ENROLLED",
+                    EnrollmentDate = DateTime.Now
+                },
+                // IT2024-01 enrollments
+                new ClassEnrollment
+                {
+                    ClassId = classes[1].Id,
+                    StudentId = students[2].Id, // Bob Johnson
+                    Status = "ENROLLED",
+                    EnrollmentDate = DateTime.Now
+                },
+                new ClassEnrollment
+                {
+                    ClassId = classes[1].Id,
+                    StudentId = students[3].Id, // Alice Williams
+                    Status = "ENROLLED",
+                    EnrollmentDate = DateTime.Now
+                }
+            };
+            context.ClassEnrollments.AddRange(classEnrollments);
+            await context.SaveChangesAsync();
+        }
+
+        public static async Task SeedClassesAsync(ApplicationDbContext context)
+        {
+            // Check if classes already exist
+            if (context.Classes.Any())
+            {
+                return; // Classes already seeded
+            }
+
+            // Get Faculty Users
+            var faculty1 = await context.Users.FirstOrDefaultAsync(u => u.Username == "faculty1");
+            var faculty2 = await context.Users.FirstOrDefaultAsync(u => u.Username == "faculty2");
+
+            if (faculty1 == null || faculty2 == null)
+            {
+                throw new InvalidOperationException("Faculty users not found. Please ensure faculty1 and faculty2 exist.");
+            }
+
+            // Get Courses
+            var courses = await context.Courses.ToListAsync();
+            if (courses.Count < 5)
+            {
+                throw new InvalidOperationException("Not enough courses found. Please ensure at least 5 courses exist.");
+            }
+
+            var cs101 = courses.FirstOrDefault(c => c.CourseCode == "CS101");
+            var cs201 = courses.FirstOrDefault(c => c.CourseCode == "CS201");
+            var cs301 = courses.FirstOrDefault(c => c.CourseCode == "CS301");
+            var it101 = courses.FirstOrDefault(c => c.CourseCode == "IT101");
+            var cs401 = courses.FirstOrDefault(c => c.CourseCode == "CS401");
+
+            if (cs101 == null || cs201 == null || cs301 == null || it101 == null || cs401 == null)
+            {
+                throw new InvalidOperationException("Required courses not found. Please ensure CS101, CS201, CS301, IT101, and CS401 exist.");
+            }
+
+            // Get Students
+            var students = await context.Students.ToListAsync();
+            if (students.Count < 5)
+            {
+                throw new InvalidOperationException("Not enough students found. Please ensure at least 5 students exist.");
+            }
+
+            var johnDoe = students.FirstOrDefault(s => s.StudentCode == "BD00001");
+            var janeSmith = students.FirstOrDefault(s => s.StudentCode == "BD00002");
+            var bobJohnson = students.FirstOrDefault(s => s.StudentCode == "BD00003");
+            var aliceWilliams = students.FirstOrDefault(s => s.StudentCode == "BD00004");
+            var charlieBrown = students.FirstOrDefault(s => s.StudentCode == "BD00005");
+
+            if (johnDoe == null || janeSmith == null || bobJohnson == null || aliceWilliams == null || charlieBrown == null)
+            {
+                throw new InvalidOperationException("Required students not found. Please ensure BD00001, BD00002, BD00003, BD00004, and BD00005 exist.");
+            }
+
+            // Create Classes
+            var classes = new List<Class>
+            {
+                new Class
+                {
+                    ClassCode = "CS2024-01",
+                    ClassName = "Computer Science Class 2024 - Batch 01",
+                    Semester = "Fall",
+                    Year = 2024,
+                    Program = "Computer Science",
+                    InstructorUserId = faculty1.Id,
+                    MaxStudents = 30,
+                    Status = "OPEN",
+                    Description = "Main class for Computer Science students enrolled in Fall 2024"
+                },
+                new Class
+                {
+                    ClassCode = "IT2024-01",
+                    ClassName = "Information Technology Class 2024 - Batch 01",
+                    Semester = "Fall",
+                    Year = 2024,
+                    Program = "Information Technology",
+                    InstructorUserId = faculty2.Id,
+                    MaxStudents = 35,
+                    Status = "OPEN",
+                    Description = "Main class for IT students enrolled in Fall 2024"
+                },
+                new Class
+                {
+                    ClassCode = "CS2025-01",
+                    ClassName = "Computer Science Class 2025 - Batch 01",
+                    Semester = "Spring",
+                    Year = 2025,
+                    Program = "Computer Science",
+                    InstructorUserId = faculty1.Id,
+                    MaxStudents = 25,
+                    Status = "OPEN",
+                    Description = "Main class for Computer Science students enrolled in Spring 2025"
+                }
+            };
+            context.Classes.AddRange(classes);
+            await context.SaveChangesAsync();
+
+            // Assign Courses to Classes (ClassCourse)
+            var classCourses = new List<ClassCourse>
+            {
+                // CS2024-01 has CS101, CS201, CS301
+                new ClassCourse
+                {
+                    ClassId = classes[0].Id,
+                    CourseId = cs101.Id,
+                    InstructorUserId = faculty1.Id,
+                    Status = "ACTIVE"
+                },
+                new ClassCourse
+                {
+                    ClassId = classes[0].Id,
+                    CourseId = cs201.Id,
+                    InstructorUserId = faculty1.Id,
+                    Status = "ACTIVE"
+                },
+                new ClassCourse
+                {
+                    ClassId = classes[0].Id,
+                    CourseId = cs301.Id,
+                    InstructorUserId = faculty2.Id,
+                    Status = "ACTIVE"
+                },
+                // IT2024-01 has IT101
+                new ClassCourse
+                {
+                    ClassId = classes[1].Id,
+                    CourseId = it101.Id,
+                    InstructorUserId = faculty2.Id,
+                    Status = "ACTIVE"
+                },
+                // CS2025-01 has CS401
+                new ClassCourse
+                {
+                    ClassId = classes[2].Id,
+                    CourseId = cs401.Id,
+                    InstructorUserId = faculty1.Id,
+                    Status = "ACTIVE"
+                }
+            };
+            context.ClassCourses.AddRange(classCourses);
+            await context.SaveChangesAsync();
+
+            // Enroll Students to Classes (ClassEnrollment)
+            var classEnrollments = new List<ClassEnrollment>
+            {
+                // CS2024-01 enrollments
+                new ClassEnrollment
+                {
+                    ClassId = classes[0].Id,
+                    StudentId = johnDoe.Id,
+                    Status = "ENROLLED",
+                    EnrollmentDate = DateTime.Now
+                },
+                new ClassEnrollment
+                {
+                    ClassId = classes[0].Id,
+                    StudentId = janeSmith.Id,
+                    Status = "ENROLLED",
+                    EnrollmentDate = DateTime.Now
+                },
+                new ClassEnrollment
+                {
+                    ClassId = classes[0].Id,
+                    StudentId = charlieBrown.Id,
+                    Status = "ENROLLED",
+                    EnrollmentDate = DateTime.Now
+                },
+                // IT2024-01 enrollments
+                new ClassEnrollment
+                {
+                    ClassId = classes[1].Id,
+                    StudentId = bobJohnson.Id,
+                    Status = "ENROLLED",
+                    EnrollmentDate = DateTime.Now
+                },
+                new ClassEnrollment
+                {
+                    ClassId = classes[1].Id,
+                    StudentId = aliceWilliams.Id,
+                    Status = "ENROLLED",
+                    EnrollmentDate = DateTime.Now
+                }
+            };
+            context.ClassEnrollments.AddRange(classEnrollments);
             await context.SaveChangesAsync();
         }
     }

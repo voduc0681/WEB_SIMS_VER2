@@ -1,0 +1,139 @@
+classDiagram
+    class User {
+        +int Id
+        +string Username
+        +string PasswordHash
+        +Role Role
+        +bool Active
+    }
+    
+    class Student {
+        +int Id
+        +string StudentCode
+        +string FullName
+        +DateTime? DateOfBirth
+        +string? Gender
+        +string? Email
+        +string? Phone
+        +string? Address
+        +string? Program
+        +string? Intake
+        +string Status
+        +int? UserId
+    }
+    
+    class Course {
+        +int Id
+        +string CourseCode
+        +string CourseName
+        +string? Description
+        +int Credits
+        +string? Program
+        +string? Type
+    }
+    
+    class CourseOffering {
+        +int Id
+        +int CourseId
+        +string Semester
+        +int Year
+        +string ClassCode
+        +int? InstructorUserId
+        +int MaxStudents
+        +string Status
+    }
+    
+    class Enrollment {
+        +int Id
+        +int StudentId
+        +int CourseOfferingId
+        +string Status
+        +decimal? Grade
+    }
+    
+    class Class {
+        +int Id
+        +string ClassCode
+        +string ClassName
+        +string Semester
+        +int Year
+        +string? Program
+        +int? InstructorUserId
+        +int MaxStudents
+        +string Status
+        +string? Description
+    }
+    
+    class ClassCourse {
+        +int Id
+        +int ClassId
+        +int CourseId
+        +int? InstructorUserId
+        +string Status
+    }
+    
+    class ClassEnrollment {
+        +int Id
+        +int StudentId
+        +int ClassId
+        +string Status
+        +DateTime EnrollmentDate
+    }
+    
+    class CourseGrade {
+        +int Id
+        +int ClassEnrollmentId
+        +int CourseId
+        +decimal? Grade
+        +string? Notes
+        +DateTime? GradeDate
+    }
+    
+    class Role {
+        <<enumeration>>
+        Admin
+        Student
+        Faculty
+    }
+    
+    class ApplicationDbContext {
+        +DbSet~User~ Users
+        +DbSet~Student~ Students
+        +DbSet~Course~ Courses
+        +DbSet~CourseOffering~ CourseOfferings
+        +DbSet~Enrollment~ Enrollments
+        +DbSet~Class~ Classes
+        +DbSet~ClassCourse~ ClassCourses
+        +DbSet~ClassEnrollment~ ClassEnrollments
+        +DbSet~CourseGrade~ CourseGrades
+    }
+    
+    %% Relationships
+    User "1" --> "0..1" Student : has
+    User "1" --> "*" CourseOffering : instructs
+    User "1" --> "*" Class : instructs
+    User "1" --> "*" ClassCourse : instructs
+    
+    Student "1" --> "*" Enrollment : has
+    Student "1" --> "*" ClassEnrollment : has
+    
+    Course "1" --> "*" CourseOffering : has
+    Course "1" --> "*" ClassCourse : has
+    Course "1" --> "*" CourseGrade : has
+    
+    CourseOffering "1" --> "*" Enrollment : has
+    
+    Class "1" --> "*" ClassCourse : contains
+    Class "1" --> "*" ClassEnrollment : has
+    
+    ClassEnrollment "1" --> "*" CourseGrade : has
+    
+    ApplicationDbContext --> User : manages
+    ApplicationDbContext --> Student : manages
+    ApplicationDbContext --> Course : manages
+    ApplicationDbContext --> CourseOffering : manages
+    ApplicationDbContext --> Enrollment : manages
+    ApplicationDbContext --> Class : manages
+    ApplicationDbContext --> ClassCourse : manages
+    ApplicationDbContext --> ClassEnrollment : manages
+    ApplicationDbContext --> CourseGrade : manages

@@ -1,0 +1,148 @@
+classDiagram
+    direction LR
+    
+    %% ============================================
+    %% KHỐI 1: CORE LAYER - Interfaces (Trái)
+    %% ============================================
+    
+    class IUnitOfWork {
+        <<interface>>
+        +Students IStudentRepository
+        +Courses ICourseRepository
+        +Enrollments IEnrollmentRepository
+        +Commit() int
+    }
+    
+    class IStudentRepository {
+        <<interface>>
+        +GetById(int) Student
+        +GetAll() List~Student~
+        +Add(Student) void
+    }
+    
+    class ICourseRepository {
+        <<interface>>
+        +GetById(int) Course
+        +GetAll() List~Course~
+    }
+    
+    class IEnrollmentRepository {
+        <<interface>>
+        +GetByStudentId(int) List~Enrollment~
+        +Add(Enrollment) void
+    }
+    
+    %% ============================================
+    %% KHỐI 2: DOMAIN ENTITIES & SERVICES (Giữa)
+    %% ============================================
+    
+    class Student {
+        +int Id
+        +string StudentCode
+        +string FullName
+        +string? Email
+        +string Status
+    }
+    
+    class Course {
+        +int Id
+        +string CourseCode
+        +string CourseName
+        +int Credits
+    }
+    
+    class Enrollment {
+        +int Id
+        +int StudentId
+        +int CourseOfferingId
+        +decimal? Grade
+    }
+    
+    class StudentEnrollmentService {
+        -IUnitOfWork _unitOfWork
+        +EnrollStudent(int, int) void
+        +GetStudentEnrollments(int) List~Enrollment~
+    }
+    
+    class CourseService {
+        -IUnitOfWork _unitOfWork
+        +GetAllCourses() List~Course~
+        +GetCourseById(int) Course
+    }
+    
+    %% ============================================
+    %% KHỐI 3: INFRASTRUCTURE LAYER (Phải)
+    %% ============================================
+    
+    class ApplicationDbContext {
+        +DbSet~Student~ Students
+        +DbSet~Course~ Courses
+        +DbSet~Enrollment~ Enrollments
+    }
+    
+    class UnitOfWork {
+        -ApplicationDbContext _context
+        +Students IStudentRepository
+        +Courses ICourseRepository
+        +Enrollments IEnrollmentRepository
+        +Commit() int
+    }
+    
+    class StudentRepository {
+        -ApplicationDbContext _context
+        +GetById(int) Student
+        +GetAll() List~Student~
+        +Add(Student) void
+    }
+    
+    class CourseRepository {
+        -ApplicationDbContext _context
+        +GetById(int) Course
+        +GetAll() List~Course~
+    }
+    
+    class EnrollmentRepository {
+        -ApplicationDbContext _context
+        +GetByStudentId(int) List~Enrollment~
+        +Add(Enrollment) void
+    }
+    
+    %% ============================================
+    %% RELATIONSHIPS - Implementation (Realization)
+    %% ============================================
+    
+    UnitOfWork ..|> IUnitOfWork
+    StudentRepository ..|> IStudentRepository
+    CourseRepository ..|> ICourseRepository
+    EnrollmentRepository ..|> IEnrollmentRepository
+    
+    %% ============================================
+    %% RELATIONSHIPS - Dependency Injection (DIP)
+    %% ============================================
+    
+    StudentEnrollmentService --> IUnitOfWork
+    CourseService --> IUnitOfWork
+    
+    %% ============================================
+    %% RELATIONSHIPS - Infrastructure Dependencies
+    %% ============================================
+    
+    UnitOfWork --> ApplicationDbContext
+    StudentRepository --> ApplicationDbContext
+    CourseRepository --> ApplicationDbContext
+    EnrollmentRepository --> ApplicationDbContext
+    
+    StudentRepository --> Student
+    CourseRepository --> Course
+    EnrollmentRepository --> Enrollment
+    
+    ApplicationDbContext --> Student
+    ApplicationDbContext --> Course
+    ApplicationDbContext --> Enrollment
+    
+    %% ============================================
+    %% RELATIONSHIPS - Domain Entity Relationships
+    %% ============================================
+    
+    Student "1" --> "*" Enrollment
+    Course "1" --> "*" Enrollment

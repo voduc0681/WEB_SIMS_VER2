@@ -1,0 +1,98 @@
+@model SIMS_VER2.Models.User
+@{
+    ViewData["Title"] = "Faculty Details";
+    var courseOfferings = ViewBag.CourseOfferings as IEnumerable<SIMS_VER2.Models.CourseOffering> ?? new List<SIMS_VER2.Models.CourseOffering>();
+    var offeringCount = ViewBag.OfferingCount as int? ?? 0;
+}
+
+<h2>Faculty Account Details</h2>
+<hr />
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card mb-3">
+            <div class="card-header">Account Information</div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Username</dt>
+                    <dd class="col-sm-8"><strong>@Model.Username</strong></dd>
+                    
+                    <dt class="col-sm-4">Role</dt>
+                    <dd class="col-sm-8">@Model.Role</dd>
+                    
+                    <dt class="col-sm-4">Status</dt>
+                    <dd class="col-sm-8">
+                        <span class="badge bg-@(Model.Active ? "success" : "danger")">
+                            @(Model.Active ? "Active" : "Inactive")
+                        </span>
+                    </dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card mb-3">
+            <div class="card-header">Course Assignments</div>
+            <div class="card-body">
+                <h5 class="card-title">@offeringCount Course Offering(s)</h5>
+                @if (offeringCount > 0)
+                {
+                    <p class="text-muted">This faculty member is assigned to the following course offerings:</p>
+                }
+                else
+                {
+                    <p class="text-muted">No course offerings assigned.</p>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (offeringCount > 0)
+{
+    <div class="card mb-3">
+        <div class="card-header">Assigned Course Offerings</div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-sm table-hover">
+                    <thead>
+                        <tr>
+                            <th>Class Code</th>
+                            <th>Course</th>
+                            <th>Semester</th>
+                            <th>Year</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var offering in courseOfferings)
+                        {
+                            <tr>
+                                <td><strong>@offering.ClassCode</strong></td>
+                                <td>@offering.Course?.CourseName (@offering.Course?.CourseCode)</td>
+                                <td>@offering.Semester</td>
+                                <td>@offering.Year</td>
+                                <td>
+                                    <span class="badge bg-@(offering.Status == "OPEN" ? "success" : offering.Status == "ONGOING" ? "primary" : "secondary")">
+                                        @offering.Status
+                                    </span>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+}
+
+<div>
+    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">
+        <i class="bi bi-pencil"></i> Edit Account
+    </a>
+    <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-danger">
+        <i class="bi bi-trash"></i> Delete Account
+    </a>
+    <a asp-action="Index" class="btn btn-secondary">Back to List</a>
+</div>

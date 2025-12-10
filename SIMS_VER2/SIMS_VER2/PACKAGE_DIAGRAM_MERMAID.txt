@@ -1,0 +1,112 @@
+graph TB
+    subgraph "SIMS_VER2"
+        subgraph "Models Package"
+            Models[Models]
+            Models --> User[User]
+            Models --> Student[Student]
+            Models --> Course[Course]
+            Models --> CourseOffering[CourseOffering]
+            Models --> Enrollment[Enrollment]
+            Models --> Class[Class]
+            Models --> ClassCourse[ClassCourse]
+            Models --> ClassEnrollment[ClassEnrollment]
+            Models --> CourseGrade[CourseGrade]
+            Models --> Role[Role Enum]
+            
+            subgraph "ViewModels Sub-package"
+                ViewModels[ViewModels]
+                ViewModels --> LoginViewModel[LoginViewModel]
+                ViewModels --> RegisterViewModel[RegisterViewModel]
+                ViewModels --> EditUserViewModel[EditUserViewModel]
+                ViewModels --> CreateFacultyViewModel[CreateFacultyViewModel]
+                ViewModels --> ChangePasswordViewModel[ChangePasswordViewModel]
+            end
+        end
+        
+        subgraph "Controllers Package"
+            Controllers[Controllers]
+            Controllers --> AuthController[AuthController]
+            Controllers --> HomeController[HomeController]
+            
+            subgraph "Admin Controllers"
+                AdminControllers[Admin Controllers]
+                AdminControllers --> AdminStudentsController[AdminStudentsController]
+                AdminControllers --> AdminFacultyController[AdminFacultyController]
+                AdminControllers --> AdminCoursesController[AdminCoursesController]
+                AdminControllers --> AdminCourseOfferingsController[AdminCourseOfferingsController]
+                AdminControllers --> AdminClassesController[AdminClassesController]
+                AdminControllers --> AdminProfileController[AdminProfileController]
+            end
+            
+            subgraph "Student Controllers"
+                StudentControllers[Student Controllers]
+                StudentControllers --> StudentDashboardController[StudentDashboardController]
+                StudentControllers --> StudentProfileController[StudentProfileController]
+            end
+            
+            subgraph "Faculty Controllers"
+                FacultyControllers[Faculty Controllers]
+                FacultyControllers --> FacultyDashboardController[FacultyDashboardController]
+                FacultyControllers --> FacultyCoursesController[FacultyCoursesController]
+                FacultyControllers --> FacultyClassesController[FacultyClassesController]
+                FacultyControllers --> FacultyProfileController[FacultyProfileController]
+            end
+        end
+        
+        subgraph "Services Package"
+            Services[Services]
+            
+            subgraph "Service Interfaces"
+                ServiceInterfaces[Interfaces]
+                ServiceInterfaces --> IUserService[IUserService]
+                ServiceInterfaces --> IStudentService[IStudentService]
+                ServiceInterfaces --> ICourseService[ICourseService]
+                ServiceInterfaces --> ICourseOfferingService[ICourseOfferingService]
+                ServiceInterfaces --> IEnrollmentService[IEnrollmentService]
+                ServiceInterfaces --> IClassService[IClassService]
+                ServiceInterfaces --> IClassCourseService[IClassCourseService]
+                ServiceInterfaces --> IClassEnrollmentService[IClassEnrollmentService]
+                ServiceInterfaces --> ICourseGradeService[ICourseGradeService]
+            end
+            
+            subgraph "Service Implementations"
+                ServiceImpls[Implementations]
+                ServiceImpls --> UserService[UserService]
+                ServiceImpls --> StudentService[StudentService]
+                ServiceImpls --> CourseService[CourseService]
+                ServiceImpls --> CourseOfferingService[CourseOfferingService]
+                ServiceImpls --> EnrollmentService[EnrollmentService]
+                ServiceImpls --> ClassService[ClassService]
+                ServiceImpls --> ClassCourseService[ClassCourseService]
+                ServiceImpls --> ClassEnrollmentService[ClassEnrollmentService]
+                ServiceImpls --> CourseGradeService[CourseGradeService]
+            end
+        end
+        
+        subgraph "Data Package"
+            Data[Data]
+            Data --> ApplicationDbContext[ApplicationDbContext]
+            Data --> DbInitializer[DbInitializer]
+        end
+        
+        subgraph "Views Package"
+            Views[Views]
+            Views --> SharedViews[Shared Views]
+            Views --> AdminViews[Admin Views]
+            Views --> StudentViews[Student Views]
+            Views --> FacultyViews[Faculty Views]
+        end
+    end
+    
+    %% Dependencies
+    Controllers -.->|uses| Models
+    Controllers -.->|uses| Services
+    Controllers -.->|uses| ViewModels
+    
+    Services -.->|uses| Models
+    Services -.->|uses| Data
+    
+    Data -.->|uses| Models
+    
+    Views -.->|uses| Models
+    Views -.->|uses| ViewModels

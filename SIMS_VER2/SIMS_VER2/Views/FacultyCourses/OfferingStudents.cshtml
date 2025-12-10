@@ -31,7 +31,18 @@
                     <p class="mb-0"><strong>Class Code:</strong> @offering?.ClassCode</p>
                 </div>
                 <div class="col-md-4">
-                    <p class="mb-1"><strong>Enrolled:</strong> <span class="badge bg-info fs-6">@Model.Count()</span> / <span class="badge bg-secondary fs-6">@offering?.MaxStudents</span></p>
+                    @{
+                        var enrolledCount = Model?.Count(e => e.Status == "ENROLLED") ?? 0;
+                        var isFull = enrolledCount >= (offering?.MaxStudents ?? 0);
+                        var isAlmostFull = enrolledCount >= ((offering?.MaxStudents ?? 0) * 0.8);
+                        var enrollmentColor = isFull ? "danger" : isAlmostFull ? "warning" : "success";
+                    }
+                    <p class="mb-1">
+                        <strong>Enrolled:</strong> 
+                        <span class="badge bg-@enrollmentColor fw-bold fs-6">@enrolledCount</span>
+                        <span class="text-muted">/</span>
+                        <span class="badge bg-secondary fs-6">@offering?.MaxStudents</span>
+                    </p>
                     <p class="mb-0"><strong>Status:</strong> <span class="badge bg-@(offering?.Status == "ONGOING" ? "primary" : "success") fs-6">@offering?.Status</span></p>
                 </div>
             </div>

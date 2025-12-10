@@ -26,6 +26,7 @@ namespace SIMS_VER2.Models
         public string? Type { get; set; }
         
         public ICollection<CourseOffering> CourseOfferings { get; set; } = new List<CourseOffering>();
+        public ICollection<ClassCourse> ClassCourses { get; set; } = new List<ClassCourse>();
     }
 }
 

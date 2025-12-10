@@ -99,7 +99,7 @@ namespace SIMS_VER2.Controllers
         [HttpGet]
         public async Task<IActionResult> Details(int id)
         {
-            var course = await _courseService.GetByIdAsync(id);
+            var course = await _courseService.GetByIdWithDetailsAsync(id);
             if (course == null)
             {
                 return NotFound();

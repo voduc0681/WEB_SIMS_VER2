@@ -1,0 +1,111 @@
+@model SIMS_VER2.Models.Class
+@{
+    ViewData["Title"] = "Edit Class";
+}
+
+<h2>Edit Class</h2>
+<hr />
+
+<div class="row">
+    <div class="col-md-8">
+        <form asp-action="Edit">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <input type="hidden" asp-for="Id" />
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group mb-3">
+                        <label asp-for="ClassCode" class="form-label"></label>
+                        <input asp-for="ClassCode" class="form-control" />
+                        <span asp-validation-for="ClassCode" class="text-danger"></span>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group mb-3">
+                        <label asp-for="ClassName" class="form-label"></label>
+                        <input asp-for="ClassName" class="form-control" />
+                        <span asp-validation-for="ClassName" class="text-danger"></span>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="form-group mb-3">
+                        <label asp-for="Semester" class="form-label"></label>
+                        <input asp-for="Semester" class="form-control" />
+                        <span asp-validation-for="Semester" class="text-danger"></span>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group mb-3">
+                        <label asp-for="Year" class="form-label"></label>
+                        <input asp-for="Year" type="number" class="form-control" />
+                        <span asp-validation-for="Year" class="text-danger"></span>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group mb-3">
+                        <label asp-for="Program" class="form-label"></label>
+                        <select asp-for="Program" class="form-control">
+                            <option value="">-- Select Program --</option>
+                            @foreach (var program in ViewBag.Programs as List<string>)
+                            {
+                                <option value="@program">@program</option>
+                            }
+                        </select>
+                        <span asp-validation-for="Program" class="text-danger"></span>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group mb-3">
+                        <label asp-for="InstructorUserId" class="form-label"></label>
+                        <select asp-for="InstructorUserId" class="form-control">
+                            <option value="">-- Select Instructor (Optional) --</option>
+                            @foreach (var instructor in ViewBag.Instructors as SelectList)
+                            {
+                                <option value="@instructor.Value" selected="@(Model.InstructorUserId?.ToString() == instructor.Value)">
+                                    @instructor.Text
+                                </option>
+                            }
+                        </select>
+                        <span asp-validation-for="InstructorUserId" class="text-danger"></span>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group mb-3">
+                        <label asp-for="MaxStudents" class="form-label"></label>
+                        <input asp-for="MaxStudents" type="number" class="form-control" />
+                        <span asp-validation-for="MaxStudents" class="text-danger"></span>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group mb-3">
+                        <label asp-for="Status" class="form-label"></label>
+                        <select asp-for="Status" class="form-control">
+                            <option value="OPEN">OPEN</option>
+                            <option value="ONGOING">ONGOING</option>
+                            <option value="CLOSED">CLOSED</option>
+                            <option value="FINISHED">FINISHED</option>
+                        </select>
+                        <span asp-validation-for="Status" class="text-danger"></span>
+                    </div>
+                </div>
+            </div>
+            <div class="form-group mb-3">
+                <label asp-for="Description" class="form-label"></label>
+                <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+                <span asp-validation-for="Description" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <button type="submit" class="btn btn-primary">Save Changes</button>
+                <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}
+

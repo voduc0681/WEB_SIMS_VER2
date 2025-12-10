@@ -56,9 +56,26 @@ namespace SIMS_VER2.Services.Implementations
 
         public async Task<Student> UpdateAsync(Student student)
         {
-            _context.Students.Update(student);
+            var existingStudent = await _context.Students.FindAsync(student.Id);
+            if (existingStudent == null)
+            {
+                throw new InvalidOperationException($"Student with ID {student.Id} not found.");
+            }
+
+            // Update all fields including Program and Intake (Admin can update all fields)
+            existingStudent.FullName = student.FullName;
+            existingStudent.Email = student.Email;
+            existingStudent.Phone = student.Phone;
+            existingStudent.Address = student.Address;
+            existingStudent.Gender = student.Gender;
+            existingStudent.DateOfBirth = student.DateOfBirth;
+            existingStudent.Program = student.Program;
+            existingStudent.Intake = student.Intake;
+            existingStudent.Status = student.Status;
+
+            _context.Students.Update(existingStudent);
             await _context.SaveChangesAsync();
-            return student;
+            return existingStudent;
         }
 
         public async Task<bool> DeleteAsync(int id)

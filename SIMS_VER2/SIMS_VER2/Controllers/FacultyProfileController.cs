@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -105,6 +107,61 @@ namespace SIMS_VER2.Controllers
                     return View(existingUser);
                 }
                 return RedirectToAction("Dashboard", "FacultyDashboard");
+            }
+        }
+
+        [HttpGet]
+        public IActionResult ChangePassword()
+        {
+            return View();
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ChangePassword(SIMS_VER2.Models.ViewModels.ChangePasswordViewModel model)
+        {
+            if (!ModelState.IsValid)
+            {
+                return View(model);
+            }
+
+            try
+            {
+                var userIdClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
+                if (string.IsNullOrEmpty(userIdClaim) || !int.TryParse(userIdClaim, out var userId))
+                {
+                    TempData["Error"] = "Invalid user session. Please login again.";
+                    return RedirectToAction("Login", "Auth");
+                }
+
+                var user = await _userService.GetByIdAsync(userId);
+                if (user == null)
+                {
+                    return NotFound();
+                }
+
+                // Verify current password
+                var isValidPassword = await _userService.ValidateUserAsync(user.Username, model.CurrentPassword);
+                if (isValidPassword == null)
+                {
+                    ModelState.AddModelError("CurrentPassword", "Current password is incorrect.");
+                    return View(model);
+                }
+
+                // Update password
+                await _userService.UpdatePasswordAsync(userId, model.NewPassword);
+                
+                // Sign out the user immediately after password change
+                await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+                
+                TempData["Success"] = "Password changed successfully. Please login again with your new password.";
+                return RedirectToAction("Login", "Auth");
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error changing password");
+                TempData["Error"] = $"An error occurred: {ex.Message}";
+                return View(model);
             }
         }
     }

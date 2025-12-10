@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
@@ -21,16 +21,16 @@
                 
                 <nav class="navbar-nav flex-row">
                     <ul class="nav-menu">
-                        <li class="nav-item">
-                            <a class="nav-link" asp-controller="Home" asp-action="Index">
-                                <i class="bi bi-house-door"></i> Home
-                            </a>
-                        </li>
                         @if (User.IsInRole("Admin"))
                         {
                             <li class="nav-item">
                                 <a class="nav-link" asp-controller="AdminStudents" asp-action="Index">
                                     <i class="bi bi-people"></i> Students
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="AdminFaculty" asp-action="Index">
+                                    <i class="bi bi-person-badge"></i> Faculty
                                 </a>
                             </li>
                             <li class="nav-item">
@@ -43,13 +43,37 @@
                                     <i class="bi bi-calendar-check"></i> Offerings
                                 </a>
                             </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="AdminClasses" asp-action="Index">
+                                    <i class="bi bi-building"></i> Classes
+                                </a>
+                            </li>
                         }
                     </ul>
                 </nav>
                 
                 <div class="user-info">
+                    <a class="nav-link home-btn" asp-controller="Home" asp-action="Index">
+                        <i class="bi bi-house-heart-fill"></i> <span>Home</span>
+                    </a>
                     <span class="user-name">
-                        <i class="bi bi-person-circle"></i> @User.Identity.Name
+                        @if (User.IsInRole("Admin"))
+                        {
+                            <i class="bi bi-shield-check"></i>
+                        }
+                        else if (User.IsInRole("Faculty"))
+                        {
+                            <i class="bi bi-person-badge"></i>
+                        }
+                        else if (User.IsInRole("Student"))
+                        {
+                            <i class="bi bi-person-circle"></i>
+                        }
+                        else
+                        {
+                            <i class="bi bi-person-circle"></i>
+                        }
+                        @User.Identity.Name
                     </span>
                     <form asp-controller="Auth" asp-action="Logout" method="post" class="d-inline">
                         <button type="submit" class="logout-btn">
@@ -72,6 +96,12 @@
                         </a>
                     </li>
                     <li class="sidebar-item">
+                        <a class="sidebar-link" asp-controller="AdminFaculty" asp-action="Index">
+                            <i class="bi bi-person-badge-fill sidebar-icon"></i>
+                            <span>Manage Faculty</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-item">
                         <a class="sidebar-link" asp-controller="AdminCourses" asp-action="Index">
                             <i class="bi bi-book-fill sidebar-icon"></i>
                             <span>Manage Courses</span>
@@ -81,6 +111,18 @@
                         <a class="sidebar-link" asp-controller="AdminCourseOfferings" asp-action="Index">
                             <i class="bi bi-calendar-check-fill sidebar-icon"></i>
                             <span>Manage Offerings</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-item">
+                        <a class="sidebar-link" asp-controller="AdminClasses" asp-action="Index">
+                            <i class="bi bi-building sidebar-icon"></i>
+                            <span>Manage Classes</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-item">
+                        <a class="sidebar-link" asp-controller="AdminProfile" asp-action="Profile">
+                            <i class="bi bi-shield-check sidebar-icon"></i>
+                            <span>My Profile</span>
                         </a>
                     </li>
                 }
@@ -126,6 +168,12 @@
                         </a>
                     </li>
                     <li class="sidebar-item">
+                        <a class="sidebar-link" asp-controller="FacultyClasses" asp-action="MyClasses">
+                            <i class="bi bi-building sidebar-icon"></i>
+                            <span>My Classes</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-item">
                         <a class="sidebar-link" asp-controller="FacultyCourses" asp-action="MyOfferings">
                             <i class="bi bi-calendar-check-fill sidebar-icon"></i>
                             <span>My Offerings</span>
@@ -160,6 +208,16 @@
                         <i class="bi bi-exclamation-triangle-fill"></i>
                         <div class="flex-grow-1">
                             <strong>Error!</strong> @TempData["Error"]
+                        </div>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                }
+                @if (TempData["Warning"] != null)
+                {
+                    <div class="alert alert-warning alert-dismissible fade show" role="alert">
+                        <i class="bi bi-exclamation-triangle-fill"></i>
+                        <div class="flex-grow-1">
+                            <strong>Warning!</strong> @TempData["Warning"]
                         </div>
                         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                     </div>
@@ -230,6 +288,15 @@
             const sidebarLinks = document.querySelectorAll('.sidebar-link');
             sidebarLinks.forEach(link => {
                 if (link.getAttribute('href') === currentPath) {
+                    link.classList.add('active');
+                }
+            });
+            
+            // Set active nav link (especially for Home button)
+            const navLinks = document.querySelectorAll('.nav-link');
+            navLinks.forEach(link => {
+                const href = link.getAttribute('href');
+                if (href && (currentPath === href || currentPath === '/' && href.includes('/Home'))) {
                     link.classList.add('active');
                 }
             });

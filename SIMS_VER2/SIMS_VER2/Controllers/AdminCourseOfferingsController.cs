@@ -51,39 +51,224 @@ namespace SIMS_VER2.Controllers
         [HttpGet]
         public async Task<IActionResult> Create()
         {
-            ViewBag.Courses = new SelectList(await _courseService.GetAllAsync(), "Id", "CourseName");
-            ViewBag.Instructors = new SelectList(
-                await _context.Users.Where(u => u.Role == Role.Faculty && u.Active).ToListAsync(),
-                "Id", "Username");
-            return View();
+            var courses = await _courseService.GetAllAsync();
+            var instructors = await _context.Users
+                .Where(u => u.Role == Role.Faculty && u.Active)
+                .OrderBy(u => u.Username)
+                .ToListAsync();
+
+            ViewBag.Courses = new SelectList(courses, "Id", "CourseName");
+            ViewBag.Instructors = new SelectList(instructors, "Id", "Username");
+            
+            if (!instructors.Any())
+            {
+                TempData["Warning"] = "No active faculty members found. Please create faculty accounts first.";
+            }
+            
+            // Return empty model - let user fill in values
+            return View(new CourseOffering());
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(CourseOffering offering)
         {
-            if (!ModelState.IsValid)
+            // Reload dropdowns
+            var courses = await _courseService.GetAllAsync();
+            var instructors = await _context.Users
+                .Where(u => u.Role == Role.Faculty && u.Active)
+                .OrderBy(u => u.Username)
+                .ToListAsync();
+
+            ViewBag.Courses = new SelectList(courses, "Id", "CourseName", offering.CourseId);
+            ViewBag.Instructors = new SelectList(instructors, "Id", "Username", offering.InstructorUserId);
+
+            // Clear ModelState errors for fields we want to validate manually
+            // This prevents default validation messages from showing
+            ModelState.Remove("CourseId");
+            ModelState.Remove("Course"); // Navigation property
+            ModelState.Remove("Semester");
+            ModelState.Remove("ClassCode");
+            ModelState.Remove("Year");
+            ModelState.Remove("MaxStudents");
+            ModelState.Remove("Status");
+
+            // Custom validation with user-friendly messages
+            bool hasErrors = false;
+
+            // Validate CourseId
+            if (offering.CourseId <= 0)
             {
-                ViewBag.Courses = new SelectList(await _courseService.GetAllAsync(), "Id", "CourseName");
-                ViewBag.Instructors = new SelectList(
-                    await _context.Users.Where(u => u.Role == Role.Faculty && u.Active).ToListAsync(),
-                    "Id", "Username");
+                ModelState.AddModelError("CourseId", "Please select a course.");
+                hasErrors = true;
+            }
+            else
+            {
+                // Validate CourseId exists
+                var courseExists = await _courseService.GetByIdAsync(offering.CourseId);
+                if (courseExists == null)
+                {
+                    ModelState.AddModelError("CourseId", "Selected course does not exist.");
+                    hasErrors = true;
+                }
+            }
+
+            // Validate Semester
+            if (string.IsNullOrWhiteSpace(offering.Semester))
+            {
+                ModelState.AddModelError("Semester", "Semester is required.");
+                hasErrors = true;
+            }
+            else if (offering.Semester.Trim().Length > 20)
+            {
+                ModelState.AddModelError("Semester", "Semester must not exceed 20 characters.");
+                hasErrors = true;
+            }
+            else
+            {
+                offering.Semester = offering.Semester.Trim();
+            }
+
+            // Validate ClassCode
+            if (string.IsNullOrWhiteSpace(offering.ClassCode))
+            {
+                ModelState.AddModelError("ClassCode", "Class Code is required.");
+                hasErrors = true;
+            }
+            else if (offering.ClassCode.Trim().Length > 20)
+            {
+                ModelState.AddModelError("ClassCode", "Class Code must not exceed 20 characters.");
+                hasErrors = true;
+            }
+            else
+            {
+                offering.ClassCode = offering.ClassCode.Trim();
+            }
+
+            // Validate Year
+            if (offering.Year < 2020 || offering.Year > 2100)
+            {
+                ModelState.AddModelError("Year", "Year must be between 2020 and 2100.");
+                hasErrors = true;
+            }
+
+            // Validate MaxStudents
+            if (offering.MaxStudents < 1)
+            {
+                ModelState.AddModelError("MaxStudents", "Max Students must be at least 1.");
+                hasErrors = true;
+            }
+            else if (offering.MaxStudents > 1000)
+            {
+                ModelState.AddModelError("MaxStudents", "Max Students must not exceed 1000.");
+                hasErrors = true;
+            }
+
+            // Set default Status if empty
+            if (string.IsNullOrWhiteSpace(offering.Status))
+            {
+                offering.Status = "OPEN";
+            }
+            else
+            {
+                offering.Status = offering.Status.Trim();
+            }
+
+            // Validate that InstructorUserId is valid if provided
+            if (offering.InstructorUserId.HasValue)
+            {
+                var instructorExists = await _context.Users
+                    .AnyAsync(u => u.Id == offering.InstructorUserId.Value && 
+                                   u.Role == Role.Faculty && 
+                                   u.Active);
+                if (!instructorExists)
+                {
+                    ModelState.AddModelError("InstructorUserId", "Selected instructor is not valid or inactive.");
+                }
+            }
+
+            // Check for duplicate offering (same CourseId, Semester, Year, ClassCode)
+            if (offering.CourseId > 0 && !string.IsNullOrWhiteSpace(offering.Semester) && 
+                !string.IsNullOrWhiteSpace(offering.ClassCode) && offering.Year > 0)
+            {
+                var duplicateExists = await _context.CourseOfferings
+                    .AnyAsync(co => co.CourseId == offering.CourseId &&
+                                   co.Semester == offering.Semester &&
+                                   co.Year == offering.Year &&
+                                   co.ClassCode == offering.ClassCode);
+                if (duplicateExists)
+                {
+                    ModelState.AddModelError("", "A course offering with the same Course, Semester, Year, and Class Code already exists.");
+                }
+            }
+
+            // If we have validation errors, return to view
+            if (hasErrors || !ModelState.IsValid)
+            {
                 return View(offering);
             }
 
             try
             {
+                // Ensure Status has a default value
+                if (string.IsNullOrWhiteSpace(offering.Status))
+                {
+                    offering.Status = "OPEN";
+                }
+
                 await _offeringService.CreateAsync(offering);
-                TempData["Success"] = "Course offering created successfully.";
+                TempData["Success"] = $"Course offering '{offering.ClassCode}' created successfully.";
                 return RedirectToAction(nameof(Index));
+            }
+            catch (DbUpdateException ex)
+            {
+                var errorMessage = ex.InnerException?.Message ?? ex.Message;
+                
+                // Log the full exception for debugging
+                System.Diagnostics.Debug.WriteLine($"DbUpdateException: {errorMessage}");
+                System.Diagnostics.Debug.WriteLine($"Stack Trace: {ex.StackTrace}");
+                
+                // Check for specific database errors
+                if (errorMessage.Contains("UNIQUE") || errorMessage.Contains("duplicate") || 
+                    errorMessage.Contains("IX_CourseOfferings") || errorMessage.Contains("cannot insert duplicate"))
+                {
+                    ModelState.AddModelError("", "A course offering with the same Course, Semester, Year, and Class Code already exists. Please use different values.");
+                }
+                else if (errorMessage.Contains("FOREIGN KEY") || errorMessage.Contains("FK_"))
+                {
+                    if (errorMessage.Contains("CourseId") || errorMessage.Contains("Courses"))
+                    {
+                        ModelState.AddModelError("CourseId", "Selected course is invalid or does not exist.");
+                    }
+                    else if (errorMessage.Contains("InstructorUserId") || errorMessage.Contains("Users"))
+                    {
+                        ModelState.AddModelError("InstructorUserId", "Selected instructor is invalid or does not exist.");
+                    }
+                    else
+                    {
+                        ModelState.AddModelError("", $"Database constraint error. Please check all fields are valid.");
+                    }
+                }
+                else if (errorMessage.Contains("NOT NULL") || errorMessage.Contains("required"))
+                {
+                    ModelState.AddModelError("", "Please fill in all required fields.");
+                }
+                else
+                {
+                    ModelState.AddModelError("", $"Database error: {errorMessage}");
+                }
+                
+                TempData["Error"] = $"Failed to create course offering. Please check the errors below.";
+                return View(offering);
             }
             catch (Exception ex)
             {
-                TempData["Error"] = ex.Message;
-                ViewBag.Courses = new SelectList(await _courseService.GetAllAsync(), "Id", "CourseName");
-                ViewBag.Instructors = new SelectList(
-                    await _context.Users.Where(u => u.Role == Role.Faculty && u.Active).ToListAsync(),
-                    "Id", "Username");
+                // Log the full exception for debugging
+                System.Diagnostics.Debug.WriteLine($"Exception: {ex.Message}");
+                System.Diagnostics.Debug.WriteLine($"Stack Trace: {ex.StackTrace}");
+                
+                ModelState.AddModelError("", $"An error occurred: {ex.Message}");
+                TempData["Error"] = $"An error occurred: {ex.Message}";
                 return View(offering);
             }
         }

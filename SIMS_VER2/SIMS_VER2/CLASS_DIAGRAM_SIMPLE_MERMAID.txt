@@ -1,0 +1,110 @@
+classDiagram
+    direction LR
+    
+    class User {
+        +int Id
+        +string Username
+        +string PasswordHash
+        +Role Role
+        +bool Active
+    }
+    
+    class Student {
+        +int Id
+        +string StudentCode
+        +string FullName
+        +string? Email
+        +string? Phone
+        +string? Program
+        +string Status
+        +int? UserId
+    }
+    
+    class Course {
+        +int Id
+        +string CourseCode
+        +string CourseName
+        +int Credits
+        +string? Program
+    }
+    
+    class CourseOffering {
+        +int Id
+        +int CourseId
+        +string Semester
+        +int Year
+        +string ClassCode
+        +int? InstructorUserId
+        +int MaxStudents
+        +string Status
+    }
+    
+    class Enrollment {
+        +int Id
+        +int StudentId
+        +int CourseOfferingId
+        +string Status
+        +decimal? Grade
+    }
+    
+    class Class {
+        +int Id
+        +string ClassCode
+        +string ClassName
+        +string Semester
+        +int Year
+        +int? InstructorUserId
+        +int MaxStudents
+        +string Status
+    }
+    
+    class ClassEnrollment {
+        +int Id
+        +int StudentId
+        +int ClassId
+        +string Status
+        +DateTime EnrollmentDate
+    }
+    
+    class CourseGrade {
+        +int Id
+        +int ClassEnrollmentId
+        +int CourseId
+        +decimal? Grade
+    }
+    
+    class ApplicationDbContext {
+        +DbSet~User~ Users
+        +DbSet~Student~ Students
+        +DbSet~Course~ Courses
+        +DbSet~CourseOffering~ CourseOfferings
+        +DbSet~Enrollment~ Enrollments
+        +DbSet~Class~ Classes
+        +DbSet~ClassEnrollment~ ClassEnrollments
+        +DbSet~CourseGrade~ CourseGrades
+    }
+    
+    User "1" --> "0..1" Student
+    User "1" --> "*" CourseOffering
+    User "1" --> "*" Class
+    
+    Student "1" --> "*" Enrollment
+    Student "1" --> "*" ClassEnrollment
+    
+    Course "1" --> "*" CourseOffering
+    Course "1" --> "*" CourseGrade
+    
+    CourseOffering "1" --> "*" Enrollment
+    
+    Class "1" --> "*" ClassEnrollment
+    
+    ClassEnrollment "1" --> "*" CourseGrade
+    
+    ApplicationDbContext --> User
+    ApplicationDbContext --> Student
+    ApplicationDbContext --> Course
+    ApplicationDbContext --> CourseOffering
+    ApplicationDbContext --> Enrollment
+    ApplicationDbContext --> Class
+    ApplicationDbContext --> ClassEnrollment
+    ApplicationDbContext --> CourseGrade

@@ -8,6 +8,10 @@
 <h2>Browse Available Courses</h2>
 <hr />
 
+<div class="alert alert-warning mb-3">
+    <strong>Note:</strong> Students can only view available courses. To enroll in a course, please contact your administrator or faculty member.
+</div>
+
 @if (student != null)
 {
     <div class="alert alert-info mb-4">
@@ -69,14 +73,8 @@
                             }
                             else
                             {
-                                <form asp-action="Enroll" method="post" class="d-inline">
-                                    @Html.AntiForgeryToken()
-                                    <input type="hidden" name="courseOfferingId" value="@offering.Id" />
-                                    <button type="submit" class="btn btn-sm btn-primary" 
-                                            onclick="return confirm('Are you sure you want to enroll in @offering.ClassCode - @offering.Course?.CourseName?');">
-                                        Enroll
-                                    </button>
-                                </form>
+                                <span class="badge bg-secondary">View Only</span>
+                                <small class="text-muted d-block">Contact Admin/Faculty to enroll</small>
                             }
                         </td>
                     </tr>

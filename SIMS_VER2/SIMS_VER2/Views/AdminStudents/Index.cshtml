@@ -41,9 +41,9 @@
                     <tr>
                         <td><strong>@item.StudentCode</strong></td>
                         <td>@item.FullName</td>
-                        <td>@item.Email</td>
-                        <td>@item.Program</td>
-                        <td>@item.Intake</td>
+                        <td>@(item.Email ?? "N/A")</td>
+                        <td>@(item.Program ?? "N/A")</td>
+                        <td>@(item.Intake ?? "N/A")</td>
                         <td>
                             <span class="badge bg-@(item.Status == "ACTIVE" ? "success" : item.Status == "GRADUATED" ? "info" : "warning")">
                                 @item.Status

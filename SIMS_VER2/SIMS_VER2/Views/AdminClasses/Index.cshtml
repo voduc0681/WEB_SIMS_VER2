@@ -1,0 +1,85 @@
+@model IEnumerable<SIMS_VER2.Models.Class>
+@{
+    ViewData["Title"] = "Manage Classes";
+}
+
+<h2>Class List</h2>
+<hr />
+
+<div class="mb-3">
+    <a asp-action="Create" class="btn btn-primary">Create New Class</a>
+</div>
+
+<form asp-action="Index" method="get" class="mb-3">
+    <div class="row">
+        <div class="col-md-3">
+            <input type="text" name="searchString" value="@ViewBag.SearchString" class="form-control" placeholder="Search by code, name..." />
+        </div>
+        <div class="col-md-2">
+            <input type="text" name="semester" value="@ViewBag.Semester" class="form-control" placeholder="Semester" />
+        </div>
+        <div class="col-md-2">
+            <input type="number" name="year" value="@ViewBag.Year" class="form-control" placeholder="Year" />
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-secondary">Search</button>
+        </div>
+    </div>
+</form>
+
+@if (Model != null && Model.Any())
+{
+    <div class="table-responsive">
+        <table class="table table-striped table-hover">
+            <thead class="table-dark">
+                <tr>
+                    <th>Class Code</th>
+                    <th>Class Name</th>
+                    <th>Semester</th>
+                    <th>Year</th>
+                    <th>Program</th>
+                    <th>Instructor</th>
+                    <th>Students</th>
+                    <th>Courses</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td><strong>@item.ClassCode</strong></td>
+                        <td>@item.ClassName</td>
+                        <td>@item.Semester</td>
+                        <td>@item.Year</td>
+                        <td>@(item.Program ?? "N/A")</td>
+                        <td>@(item.Instructor?.Username ?? "Not assigned")</td>
+                        <td>@item.ClassEnrollments.Count / @item.MaxStudents</td>
+                        <td>@item.ClassCourses.Count</td>
+                        <td>
+                            <span class="badge bg-@(item.Status == "OPEN" ? "success" : item.Status == "ONGOING" ? "primary" : "secondary")">
+                                @item.Status
+                            </span>
+                        </td>
+                        <td>
+                            <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-info">Details</a>
+                            <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-warning">Edit</a>
+                            <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline" onsubmit="return confirm('Are you sure you want to delete this class?');">
+                                <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+else
+{
+    <div class="alert alert-info">
+        <h5>No classes found</h5>
+        <p>No classes match your search criteria.</p>
+    </div>
+}
+

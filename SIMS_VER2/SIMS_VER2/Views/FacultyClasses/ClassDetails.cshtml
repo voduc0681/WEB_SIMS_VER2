@@ -1,0 +1,138 @@
+@model SIMS_VER2.Models.Class
+@{
+    ViewData["Title"] = "Class Details";
+}
+
+<h2>Class Details: @Model.ClassCode</h2>
+<hr />
+
+<div class="row">
+    <div class="col-md-6">
+        <dl class="row">
+            <dt class="col-sm-4">Class Code</dt>
+            <dd class="col-sm-8"><strong>@Model.ClassCode</strong></dd>
+            
+            <dt class="col-sm-4">Class Name</dt>
+            <dd class="col-sm-8">@Model.ClassName</dd>
+            
+            <dt class="col-sm-4">Semester</dt>
+            <dd class="col-sm-8">@Model.Semester</dd>
+            
+            <dt class="col-sm-4">Year</dt>
+            <dd class="col-sm-8">@Model.Year</dd>
+            
+            <dt class="col-sm-4">Program</dt>
+            <dd class="col-sm-8">@(Model.Program ?? "N/A")</dd>
+            
+            <dt class="col-sm-4">Students</dt>
+            <dd class="col-sm-8">@Model.ClassEnrollments.Count / @Model.MaxStudents</dd>
+            
+            <dt class="col-sm-4">Courses</dt>
+            <dd class="col-sm-8">@Model.ClassCourses.Count</dd>
+            
+            <dt class="col-sm-4">Status</dt>
+            <dd class="col-sm-8">
+                <span class="badge bg-@(Model.Status == "OPEN" ? "success" : Model.Status == "ONGOING" ? "primary" : "secondary")">
+                    @Model.Status
+                </span>
+            </dd>
+        </dl>
+    </div>
+</div>
+
+<div class="mt-4">
+    <a asp-action="ClassStudents" asp-route-id="@Model.Id" class="btn btn-primary">Manage Students</a>
+    <a asp-action="MyClasses" class="btn btn-secondary">Back to List</a>
+</div>
+
+<hr />
+
+<!-- Courses Section -->
+<div class="card mt-4">
+    <div class="card-header">
+        <h5>Courses (@Model.ClassCourses.Count)</h5>
+    </div>
+    <div class="card-body">
+        @if (Model.ClassCourses.Any())
+        {
+            <div class="table-responsive">
+                <table class="table table-sm">
+                    <thead>
+                        <tr>
+                            <th>Course Code</th>
+                            <th>Course Name</th>
+                            <th>Instructor</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var classCourse in Model.ClassCourses)
+                        {
+                            <tr>
+                                <td>@classCourse.Course.CourseCode</td>
+                                <td>@classCourse.Course.CourseName</td>
+                                <td>@(classCourse.Instructor?.Username ?? "Not assigned")</td>
+                                <td>
+                                    <span class="badge bg-@(classCourse.Status == "ACTIVE" ? "success" : "secondary")">
+                                        @classCourse.Status
+                                    </span>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <p class="text-muted">No courses assigned to this class yet.</p>
+        }
+    </div>
+</div>
+
+<!-- Students Section -->
+<div class="card mt-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5>Students (@Model.ClassEnrollments.Count / @Model.MaxStudents)</h5>
+        <a asp-action="ClassStudents" asp-route-id="@Model.Id" class="btn btn-sm btn-primary">Manage Students</a>
+    </div>
+    <div class="card-body">
+        @if (Model.ClassEnrollments.Any())
+        {
+            <div class="table-responsive">
+                <table class="table table-sm">
+                    <thead>
+                        <tr>
+                            <th>Student Code</th>
+                            <th>Full Name</th>
+                            <th>Program</th>
+                            <th>Intake</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var enrollment in Model.ClassEnrollments)
+                        {
+                            <tr>
+                                <td>@enrollment.Student.StudentCode</td>
+                                <td>@enrollment.Student.FullName</td>
+                                <td>@(enrollment.Student.Program ?? "N/A")</td>
+                                <td>@(enrollment.Student.Intake ?? "N/A")</td>
+                                <td>
+                                    <span class="badge bg-@(enrollment.Status == "ENROLLED" ? "success" : "secondary")">
+                                        @enrollment.Status
+                                    </span>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <p class="text-muted">No students enrolled in this class yet.</p>
+        }
+    </div>
+</div>
+
